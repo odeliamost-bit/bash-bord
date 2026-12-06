@@ -122,3 +122,13 @@ fun Modifier.voet(kleur: Color, vorm: Shape, diepte: Dp): Modifier = drawBehind 
 private fun Path.verschoven(dy: Float) = Path().also { it.addPath(this, Offset(0f, dy)) }
 
 private fun Path.zonder(ander: Path) = Path().also { it.op(this, ander, PathOperation.Difference) }
+
+/**
+ * Bol "klei"-gevoel binnen de vorm: licht linksboven, zacht donker rechtsonder
+ * (zoals CSS `inset 4px 5px 8px wit, inset -5px -7px 12px bruin`). Zet hem ná de achtergrond.
+ */
+fun Modifier.bol(vorm: Shape, licht: Float = 0.5f, donker: Float = 0.09f): Modifier = drawWithCache {
+    val omtrek = vorm.createOutline(size, layoutDirection, this)
+    val verloop = hoekVerloop(Color.White.copy(alpha = licht), Color.Transparent, Color(0xFF7A4A30).copy(alpha = donker), graden = 135f)
+    onDrawBehind { drawOutline(omtrek, verloop) }
+}
