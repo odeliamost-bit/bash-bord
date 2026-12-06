@@ -18,7 +18,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
-import java.time.YearMonth
 import java.util.UUID
 import nl.odelia.dashboard.logica.Geld
 import nl.odelia.dashboard.logica.GeldData
@@ -27,22 +26,8 @@ import nl.odelia.dashboard.logica.Vooruit
 import nl.odelia.dashboard.ui.AppActies
 import nl.odelia.dashboard.ui.onderdelen.Invoer
 import nl.odelia.dashboard.ui.onderdelen.Keuze
-import nl.odelia.dashboard.ui.onderdelen.Staafjes
 import nl.odelia.dashboard.ui.onderdelen.Tekst
 import nl.odelia.dashboard.ui.onderdelen.ZachteKnop
-
-private fun euro(f: Float) = "€${f.toInt()}"
-
-/** 📊 Inkomsten en uitgaven per maand (laatste 6). */
-@Composable
-internal fun GeldGrafiekKaart(data: GeldData, nu: YearMonth) {
-    Paneel {
-        GeldKopje("📊 Inkomsten per maand")
-        Staafjes(Vooruit.inkomenPerMaand(data.boekingen, nu), Color(0xFFB79CE0), ::euro, tekstKleur = Bruin)
-        GeldKopje("📉 Uitgaven per maand")
-        Staafjes(Vooruit.uitgavenPerMaand(data.boekingen, nu), Color(0xFFF4A58B), ::euro, tekstKleur = Bruin)
-    }
-}
 
 /** ⚠️ Waarschuwing: een potje kan de vaste lasten van de komende maand niet betalen. Ook op Thuis. */
 @Composable

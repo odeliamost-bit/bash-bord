@@ -138,6 +138,7 @@ object GeldBoek {
             GeldPeriode.Dag -> "${dagen[dag.dayOfWeek.value - 1]} ${kortDag(dag)}"
             GeldPeriode.Week -> "${kortDag(r.start)} – ${kortDag(r.endInclusive)}"
             GeldPeriode.Maand -> "${maanden[dag.monthValue - 1]} ${dag.year}"
+            GeldPeriode.Jaar -> "${dag.year}"
         }
     }
 
@@ -154,11 +155,17 @@ object GeldBoek {
         return (keuze ?: d.potjes.firstOrNull())?.id
     }
 
-    /** Uitgaven in de periode, per dag, nieuwste dag eerst. */
-    fun uitgavenPerDag(boekingen: List<Boeking>, periode: GeldPeriode, dag: LocalDate): List<GeldDag> {
+    /** Uitgaven (of inkomsten) in de periode, per dag, nieuwste dag eerst. [potjeId] `null` = alle potjes. */
+    fun uitgavenPerDag(
+        boekingen: List<Boeking>,
+        periode: GeldPeriode,
+        dag: LocalDate,
+        soort: BoekSoort = BoekSoort.Uit,
+        potjeId: String? = null,
+    ): List<GeldDag> {
         val bereik = Geld.bereik(periode, dag)
         return boekingen
-            .filter { it.soort == BoekSoort.Uit && it.datum in bereik }
+            .filter { it.soort == soort && it.datum in bereik && (potjeId == null || it.potjeId == potjeId) }
             .groupBy { it.datum }
             .toSortedMap(compareByDescending { it })
             .map { (datum, l) -> GeldDag(datum, l.reversed()) }
@@ -200,6 +207,7 @@ object GeldBoek {
         GeldPeriode.Dag -> dag.plusDays(stappen)
         GeldPeriode.Week -> dag.plusWeeks(stappen)
         GeldPeriode.Maand -> dag.plusMonths(stappen)
+        GeldPeriode.Jaar -> dag.plusYears(stappen)
     }
 }
 
