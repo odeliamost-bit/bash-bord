@@ -18,6 +18,8 @@ data class VasteLast(
     val vanzelf: Boolean = false,
     val geboekt: String? = null,
     val categorie: String = if (soort == BoekSoort.In) "loon" else "rek",
+    /** Vanzelf herkend uit ING-meldingen: de winkel-sleutel (`BankMelding.sleutel`). Dan boekt ING hem, niet de app. */
+    val ing: String? = null,
 )
 
 /** Eén staafje in een grafiek. */
@@ -167,6 +169,63 @@ object Vooruit {
         }
         if (erbij.isEmpty() && lasten == d.vasteLasten) return d
         return d.copy(boekingen = d.boekingen + erbij, vasteLasten = lasten)
+    }
+
+    // ---------- C3. Vaste betaling herkennen uit ING-meldingen (gewenst door Odelia, 7 dec 2026) ----------
+
+    /**
+     * ING-betalingen (🔔) die elke maand één keer terugkomen, ongeveer even groot en rond dezelfde dag,
+     * worden vanzelf een vaste betaling. Op "✋ Zelf", want de ING-melding boekt hem al (anders dubbel).
+     * Regels: de laatste 2 maanden waarin hij voorkwam liggen naast elkaar, in elk van die maanden precies 1 keer,
+     * bedrag scheelt hooguit 10%, dag scheelt hooguit 5, en de laatste is niet ouder dan 45 dagen.
+     * Boodschappen (vaak per maand) vallen er dus buiten. Al een vaste betaling met die naam, of eerder weggegooid: niks.
+     */
+    fun herkenVast(d: GeldData, vandaag: LocalDate): List<VasteLast> {
+        val bekend = d.vasteLasten.flatMap { listOfNotNull(it.ing, BankMelding.sleutel(it.naam)) }.toSet() + d.vastNee
+        return d.boekingen
+            .filter { it.notitie?.startsWith("🔔 ") == true && it.soort != BoekSoort.Over }
+            .groupBy { it.soort to BankMelding.sleutel(it.notitie!!.removePrefix("🔔 ")) }
+            .mapNotNull { (k, lijst) ->
+                val (soort, sleutel) = k
+                if (sleutel.isEmpty() || sleutel in bekend) return@mapNotNull null
+                val perMaand = lijst.groupBy { YearMonth.from(it.datum) }
+                val maanden = perMaand.keys.sorted()
+                if (maanden.size < 2) return@mapNotNull null
+                val nu = maanden.last()
+                val ervoor = maanden[maanden.size - 2]
+                if (ervoor.plusMonths(1) != nu) return@mapNotNull null
+                val a = perMaand.getValue(ervoor).singleOrNull() ?: return@mapNotNull null
+                val b = perMaand.getValue(nu).singleOrNull() ?: return@mapNotNull null
+                if (b.datum.isBefore(vandaag.minusDays(45))) return@mapNotNull null
+                if (kotlin.math.abs(a.cent - b.cent) * 10 > maxOf(a.cent, b.cent)) return@mapNotNull null
+                if (kotlin.math.abs(a.datum.dayOfMonth - b.datum.dayOfMonth) > 5) return@mapNotNull null
+                if (d.potje(b.potjeId) == null) return@mapNotNull null
+                VasteLast(
+                    id = "ing-$sleutel-${soort.name}",
+                    naam = b.notitie!!.removePrefix("🔔 ").trim().take(30),
+                    cent = b.cent,
+                    dag = b.datum.dayOfMonth.coerceIn(1, 28),
+                    potjeId = b.potjeId,
+                    soort = soort,
+                    vanzelf = false,
+                    categorie = b.categorie,
+                    ing = sleutel,
+                )
+            }
+    }
+
+    /** Herkende ING-betalingen toevoegen en daarna de 🔁 Vanzelf-betalingen boeken. Eén stap, voor bij het openen. */
+    fun bijwerken(d: GeldData, vandaag: LocalDate): GeldData {
+        val nieuw = herkenVast(d, vandaag)
+        val met = if (nieuw.isEmpty()) d else d.copy(vasteLasten = d.vasteLasten + nieuw)
+        return boekVast(met, vandaag)
+    }
+
+    /** Vaste betaling weggooien. Kwam hij uit ING, dan onthouden dat hij niet terug moet komen. */
+    fun gooiVastWeg(d: GeldData, id: String): GeldData {
+        val v = d.vasteLasten.firstOrNull { it.id == id } ?: return d
+        val nee = if (v.ing != null) (d.vastNee + v.ing).distinct().takeLast(100) else d.vastNee
+        return d.copy(vasteLasten = d.vasteLasten - v, vastNee = nee)
     }
 
     // ---------- D. Wensen bij een potje ----------

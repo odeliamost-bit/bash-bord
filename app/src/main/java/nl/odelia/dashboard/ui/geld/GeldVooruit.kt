@@ -74,16 +74,19 @@ internal fun VasteLastenKaart(data: GeldData, vandaag: LocalDate, acties: AppAct
             Tekst("Alle vaste betalingen:", 15.sp, dikte = FontWeight.Bold, kleur = BruinZacht)
             data.vasteLasten.forEach { v ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val pijl = if (v.soort == BoekSoort.In) "💰" else "💸"
+                    val pijl = if (v.ing != null) "🔔" else if (v.soort == BoekSoort.In) "💰" else "💸"
                     Tekst("$pijl ${data.potje(v.potjeId)?.emoji ?: "•"} ${v.naam} · elke ${v.dag}e", 14.sp, Modifier.weight(1f), dikte = FontWeight.Bold, kleur = BruinZacht)
                     Chip(if (v.vanzelf) "🔁 Vanzelf" else "✋ Zelf", v.vanzelf, {
                         acties.wijzigGeld { d -> d.copy(vasteLasten = d.vasteLasten.map { if (it.id == v.id) Vooruit.zetVanzelf(it, !v.vanzelf, vandaag) else it }) }
                     })
-                    ZachteKnop("✕", { acties.wijzigGeld { d -> d.copy(vasteLasten = d.vasteLasten.filter { it.id != v.id }) } })
+                    ZachteKnop("✕", { acties.wijzigGeld { d -> Vooruit.gooiVastWeg(d, v.id) } })
                 }
             }
             if (data.vasteLasten.any { it.vanzelf }) {
                 Tekst("Boekt een ING-melding hem al? Zet hem dan op ✋ Zelf, anders telt hij dubbel.", 13.sp, dikte = FontWeight.Bold, kleur = Grijs)
+            }
+            if (data.vasteLasten.any { it.ing != null }) {
+                Tekst("🔔 = vanzelf gevonden in je ING-meldingen (kwam elke maand terug). ING boekt hem al, dus hij staat op ✋ Zelf.", 13.sp, dikte = FontWeight.Bold, kleur = Grijs)
             }
         }
         if (!nieuw) {

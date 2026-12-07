@@ -180,11 +180,17 @@ fun DashboardApp(
         onOpdrachtGedaan()
     }
 
-    // Vaste betalingen (🔁 Vanzelf) boeken zodra ze aan de beurt zijn: bij openen en als de dag wisselt.
+    // Vaste betalingen: ING-betalingen die elke maand terugkomen herkennen, en 🔁 Vanzelf-betalingen boeken.
+    // Bij openen, als de dag wisselt en als er iets bij Geld verandert.
     val vandaagGeld = staat.nu.toLocalDate()
-    LaunchedEffect(vandaagGeld, staat.geld.vasteLasten) {
-        if (nl.odelia.dashboard.logica.Vooruit.boekVast(staat.geld, vandaagGeld) != staat.geld) {
-            acties.wijzigGeld { nl.odelia.dashboard.logica.Vooruit.boekVast(it, vandaagGeld) }
+    LaunchedEffect(vandaagGeld, staat.geld) {
+        val g = staat.geld
+        if (nl.odelia.dashboard.logica.Vooruit.bijwerken(g, vandaagGeld) != g) {
+            val herkend = nl.odelia.dashboard.logica.Vooruit.herkenVast(g, vandaagGeld)
+            acties.wijzigGeld { nl.odelia.dashboard.logica.Vooruit.bijwerken(it, vandaagGeld) }
+            herkend.firstOrNull()?.let { v ->
+                toon("📅 Nieuwe vaste betaling: ${v.naam}, elke ${v.dag}e. Staat bij Geld → Potjes.")
+            }
         }
     }
 
