@@ -45,6 +45,7 @@ import nl.odelia.dashboard.logica.Geld
 import nl.odelia.dashboard.ui.onderdelen.Tekst
 import nl.odelia.dashboard.ui.onderdelen.glans
 import nl.odelia.dashboard.ui.onderdelen.hoekVerloop
+import nl.odelia.dashboard.ui.onderdelen.bol
 import nl.odelia.dashboard.ui.onderdelen.klei
 import nl.odelia.dashboard.ui.theme.Kleur
 import nl.odelia.dashboard.ui.theme.Nunito
@@ -86,6 +87,7 @@ internal fun Paneel(modifier: Modifier = Modifier, ruimte: Dp = 12.dp, midden: B
         modifier
             .fillMaxWidth()
             .klei(Kleur.Kaart, RoundedCornerShape(30.dp), Kleur.KaartSchaduw)
+            .bol(RoundedCornerShape(30.dp))
             .padding(18.dp),
         horizontalAlignment = if (midden) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(ruimte),

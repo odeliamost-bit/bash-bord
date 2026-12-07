@@ -329,6 +329,10 @@ internal fun PotjeVenster(
     var procentTekst by remember { mutableStateOf(potje?.procent?.toString() ?: "10") }
     var rekening by remember { mutableStateOf(potje?.rekening) }
     var saldoTekst by remember { mutableStateOf(potje?.let { invulTekst(data.saldo(it.id)) }.orEmpty()) }
+    val saldoVeld: @Composable () -> Unit = {
+        GeldKopje("Er zit nu in (€)")
+        Invoer(saldoTekst, { saldoTekst = it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' } }, "0,00", toetsen = KeyboardType.Decimal)
+    }
     val emojis = listOf("🫙", "👛", "🐷", "📈", "🛟", "🩺", "📱", "🍬", "✈️", "🌿", "⛪", "🎁", "💜", "🏠", "🎓", "🐾")
 
     Venster(if (potje == null) "Nieuw potje" else "Potje aanpassen", onSluit, onKlaar = {
@@ -351,6 +355,8 @@ internal fun PotjeVenster(
             Modifier.widthIn(max = 420.dp).heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // Bij een bestaand potje staat "Er zit nu in" bovenaan: dat pas je het vaakst aan.
+            if (potje != null) saldoVeld()
             GeldKopje("Naam")
             Invoer(naam, { naam = it.take(40) }, "bv. Vakantie")
             GeldKopje("Plaatje")
@@ -370,8 +376,7 @@ internal fun PotjeVenster(
                 Chip("🏦 ${GeldStart.ING_SPAAR}", rekening == GeldStart.ING_SPAAR, { rekening = GeldStart.ING_SPAAR })
                 Chip("🏦 ${GeldStart.GIRO}", rekening == GeldStart.GIRO, { rekening = GeldStart.GIRO })
             }
-            GeldKopje("Er zit nu in (€)")
-            Invoer(saldoTekst, { saldoTekst = it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' } }, "0,00", toetsen = KeyboardType.Decimal)
+            if (potje == null) saldoVeld()
             if (potje != null) {
                 if (GeldBoek.magWeg(data, potje.id)) {
                     ZachteKnop("🗑️ Potje weghalen", { onWeg(potje.id) }, Modifier.fillMaxWidth(), kleur = Color(0xFFC2453A))
