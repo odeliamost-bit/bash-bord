@@ -30,8 +30,11 @@ data class InstellingenData(
     val ochtendMelding: Boolean = true,
     val urenmailSeintje: Boolean = true,
     val deadlineSeintje: Boolean = true,
-    /** Zichtbare tegels, in deze volgorde. Wat er niet in staat, is verborgen. */
-    val tegels: List<TegelSoort> = TegelSoort.entries,
+    /**
+     * Zichtbare tegels, in deze volgorde. Wat er niet in staat, is verborgen.
+     * Begint leeg: Thuis rustiger (gekozen door Odelia, dec 2026). Aanzetten kan bij Instellingen.
+     */
+    val tegels: List<TegelSoort> = emptyList(),
     /** Namen van menu-plekken die verborgen zijn (bijv. "Zeilweer"). */
     val verborgenMenu: Set<String> = emptySet(),
 ) {
@@ -61,7 +64,8 @@ data class InstellingenData(
 
 /** Instellingen naar tekst (JSON) en terug. Kapot of onbekend? Dan de gewone waarde. */
 object InstellingenJson {
-    private const val VERSIE = 1
+    /** 2 = Thuis rustiger: tegels uit een oudere versie gaan één keer allemaal uit. */
+    private const val VERSIE = 2
 
     fun schrijf(d: InstellingenData): String = JSONObject()
         .put("versie", VERSIE)
@@ -106,9 +110,13 @@ object InstellingenJson {
         } catch (_: Exception) {
             standaard
         }
-        val tegels = x.optJSONArray("tegels")?.let { a ->
-            (0 until a.length()).mapNotNull { i -> TegelSoort.entries.firstOrNull { it.name == a.optString(i) } }.distinct()
-        } ?: s.tegels
+        val tegels = if (x.optInt("versie", 0) < 2) {
+            s.tegels
+        } else {
+            x.optJSONArray("tegels")?.let { a ->
+                (0 until a.length()).mapNotNull { i -> TegelSoort.entries.firstOrNull { it.name == a.optString(i) } }.distinct()
+            } ?: s.tegels
+        }
         val menu = x.optJSONArray("verborgenMenu")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.toSet() }
             ?: s.verborgenMenu
         return InstellingenData(

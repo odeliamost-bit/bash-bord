@@ -83,6 +83,7 @@ fun InstellingenScherm(
                     PoortKaart(acties)
                     LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)
+                    PlantjeKaart(acties, onMelding)
                     InstellingenTab(staat.instellingen, acties::wijzigInstellingen)
                 }
                 InstTab.Backup -> BackupTab(acties, onMelding)
@@ -158,7 +159,7 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
     }
 
     Kaart("🧩 Tegels op Thuis") {
-        Tekst("Aan/uit, en ⬆️⬇️ voor de volgorde. Alleen op dit apparaat.", 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktGrijs)
+        Tekst("Staan eerst allemaal uit, voor een rustig Thuis. Aan/uit, en ⬆️⬇️ voor de volgorde. Alleen op dit apparaat.", 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktGrijs)
         val zichtbaar = ins.tegels
         val verborgen = TegelSoort.entries.filterNot { it in zichtbaar }
         (zichtbaar + verborgen).forEach { t ->
@@ -263,6 +264,24 @@ private fun Pijl(teken: String, uitleg: String, kan: Boolean, onClick: () -> Uni
 }
 
 // ---------- Back-up ----------
+
+/** Eigen plantje op de welkomkaart (Thuis): foto kiezen of weghalen. Alleen op dit apparaat. */
+@Composable
+private fun PlantjeKaart(acties: AppActies, onMelding: (String) -> Unit) {
+    var heeft by remember { mutableStateOf(acties.laadPlantje() != null) }
+    Kaart(
+        "🪴 Plantje op Thuis",
+        "Kies een foto van je telefoon. Het mooist is een plaatje zonder achtergrond (.png). Hij blijft op dit apparaat.",
+    ) {
+        GroteKnop(if (heeft) "Ander plantje kiezen" else "Plantje kiezen", onClick = {
+            val kan = acties.kiesFoto { pad ->
+                if (pad != null) acties.zetPlantje(pad) { heeft = true; onMelding("Plantje staat op Thuis 🪴") }
+            }
+            if (!kan) onMelding("Foto kiezen lukt hier niet.")
+        })
+        if (heeft) ZachteKnop("Plantje weghalen", onClick = { acties.zetPlantje(null) { heeft = false } })
+    }
+}
 
 @Composable
 private fun BackupTab(acties: AppActies, onMelding: (String) -> Unit) {

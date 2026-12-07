@@ -136,6 +136,15 @@ class DashboardModel(app: Application) : AndroidViewModel(app), AppActies {
 
     override fun laadFoto(pad: String) = fotos.laad(pad)?.asImageBitmap()
 
+    override fun laadPlantje() = fotos.laadPlantje()?.asImageBitmap()
+
+    override fun zetPlantje(pad: String?, klaar: () -> Unit) {
+        viewModelScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fotos.zetPlantje(pad) }
+            klaar()
+        }
+    }
+
     /** Camera-foto of gekozen foto opslaan in de app (niet op de hoofdlijn). */
     fun bewaarFoto(beeld: Bitmap, klaar: (String?) -> Unit) {
         viewModelScope.launch {
