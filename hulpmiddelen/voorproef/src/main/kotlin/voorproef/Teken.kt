@@ -21,6 +21,12 @@ import java.time.Instant
 import kotlin.random.Random
 import nl.odelia.dashboard.ui.theme.DashboardThema
 import nl.odelia.dashboard.ui.thuis.Tab
+import nl.odelia.dashboard.ui.geld.GeldBegin
+import nl.odelia.dashboard.ui.geld.GeldTab
+import nl.odelia.dashboard.logica.BoekSoort
+import nl.odelia.dashboard.logica.Boeking
+import nl.odelia.dashboard.logica.GeldData
+import nl.odelia.dashboard.logica.GeldStart
 import org.jetbrains.skia.EncodedImageFormat
 
 // Nothing Phone (1): 1080 px breed, dichtheid 2.625 → 411 dp
@@ -30,7 +36,10 @@ fun main(args: Array<String>) {
     val uit = File(args.firstOrNull() ?: "uit").apply { mkdirs() }
     val geen = object : AppActies {}
     val staat = Voorbeeld.staat()
+    // Tweede argument (mag weg): alleen plaatjes waarvan de naam zo begint, bv. "3" voor 30-geld…
+    val alleen = args.getOrNull(1)
     fun teken(naam: String, b: Int, h: Int, inhoud: @Composable () -> Unit) {
+        if (alleen != null && !naam.startsWith(alleen)) return
         val scene = ImageComposeScene((b * DICHT).toInt(), (h * DICHT).toInt(), Density(DICHT), content = { DashboardThema { inhoud() } })
         scene.render(0)
         val beeld = scene.render(500_000_000)
@@ -47,6 +56,13 @@ fun main(args: Array<String>) {
     teken("7-lijst", 411, 1300) { DashboardApp(staat, geen, beginScherm = Scherm.Lijst()) }
     teken("8-mensen", 411, 1300) { DashboardApp(staat, geen, beginScherm = Scherm.Mensen()) }
     teken("9-urenmail", 411, 1500) { DashboardApp(staat, geen, beginScherm = Scherm.Urenmail) }
+    teken("23-groep-voor-mij", 411, 870) { DashboardApp(staat, geen, beginScherm = Scherm.GroepTegels(nl.odelia.dashboard.ui.menu.Groep.VoorMij)) }
+    teken("24-leren-tegels", 411, 1150) { DashboardApp(staat, geen, beginScherm = Scherm.LerenTegels) }
+    teken("25-simulator-kast", 411, 1500) { DashboardApp(staat, geen, beginScherm = Scherm.Simulator(nl.odelia.dashboard.ui.leren.SimDeel.Kast)) }
+    teken("25b-schema-lezen", 411, 1900) { DashboardApp(staat, geen, beginScherm = Scherm.Simulator(nl.odelia.dashboard.ui.leren.SimDeel.Loop)) }
+    teken("26-formules", 411, 1300) { DashboardApp(staat, geen, beginScherm = Scherm.Simulator(nl.odelia.dashboard.ui.leren.SimDeel.Formules)) }
+    teken("9b-logboek", 411, 1500) { DashboardApp(staat, geen, beginScherm = Scherm.Logboek) }
+    teken("9c-vertalen", 411, 900) { DashboardApp(staat, geen, beginScherm = Scherm.Vertalen(tekst = "Hoe laat begint de les morgen?")) }
     teken("10-tablet", 800, 1200) { DashboardApp(staat, geen) }
     val metWeer = staat.copy(zeilweer = Voorbeeld.zeilweer())
     // Op de computer staan geen weer-apps: grijze vlakjes in plaats van de echte icoontjes.
@@ -70,4 +86,33 @@ fun main(args: Array<String>) {
     leren("20-leren-pauze-vraag", 870, LerenBegin(LerenTab.Kaarten, onderwerp = "relais", rondje = rondje, seintje = PauzeReden.Langzamer))
     leren("21-leren-pauze", 870, LerenBegin(LerenTab.Kaarten, pauzeTot = Instant.now().plusSeconds(263)))
     leren("22-leren-burgerschap", 1200, LerenBegin(LerenTab.Kaarten, onderwerp = "politiek"))
+
+    // Geld (dec 2026): verzonnen bedragen
+    val geld = staat.copy(geld = voorbeeldGeld())
+    teken("30-geld-overzicht", 411, 1500) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
+    teken("31-geld-potjes", 411, 1800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes))) }
+    teken("32-geld-grafiek", 411, 1500) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Grafiek))) }
+    teken("33-geld-tablet", 1280, 800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
+    teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
+}
+
+/** Verzonnen geld voor de plaatjes: een paar maanden boodschappen, lekkers en loon. */
+private fun voorbeeldGeld(): GeldData {
+    val nu = Voorbeeld.nu.toLocalDate()
+    var i = 0
+    fun b(soort: BoekSoort, cent: Long, cat: String, dagen: Long, potje: String = "vrij") =
+        Boeking("v${i++}", soort, cent, potje, cat, nu.minusDays(dagen), notitie = null)
+    val boekingen = (0L..5L).flatMap { m ->
+        val d = m * 30
+        listOf(
+            b(BoekSoort.In, 120_000 + m * 5_000, "loon", d + 2, "inkomsten"),
+            b(BoekSoort.Uit, 4_200 + m * 700, "bood", d + 1),
+            b(BoekSoort.Uit, 2_100 + (m % 3) * 900, "lekkers", d + 3, "lekkers"),
+            b(BoekSoort.Uit, 1_500 + (m % 2) * 1_200, "verz", d + 4),
+            b(BoekSoort.Uit, 999, "abo", d + 5, "vast"),
+            b(BoekSoort.Uit, if (m % 2 == 0L) 3_000 else 0, "kleding", d + 6),
+        ).filter { it.cent > 0 }
+    }
+    val potjes = GeldStart.potjes.mapIndexed { n, p -> p.copy(startCent = listOf(5_000L, 2_500, 14_000, 1_250, 8_000, 30_000, 25_250, 40_000, 4_000)[n % 9]) }
+    return GeldData(potjes = potjes, boekingen = boekingen)
 }

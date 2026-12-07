@@ -18,7 +18,7 @@ data class Potje(
     val naam: String,
     val emoji: String,
     val startCent: Long = 0,
-    /** Vast bedrag bij verdelen, bv. Zorg € 180. */
+    /** Vast bedrag bij verdelen, bv. Zorg € 100. */
     val vastCent: Long? = null,
     /** Deel van de rest bij verdelen, bv. Investeren 30. */
     val procent: Int? = null,
@@ -45,7 +45,7 @@ data class Boeking(
 
 data class Categorie(val id: String, val label: String, val emoji: String, val kleur: Long, val vaak: Boolean = false)
 
-enum class GeldPeriode { Dag, Week, Maand }
+enum class GeldPeriode { Dag, Week, Maand, Jaar }
 
 data class CategorieTotaal(val categorie: String, val cent: Long, val procent: Int)
 
@@ -144,13 +144,23 @@ object Geld {
         GeldPeriode.Dag -> dag..dag
         GeldPeriode.Week -> dag.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).let { it..it.plusDays(6) }
         GeldPeriode.Maand -> dag.withDayOfMonth(1)..dag.with(TemporalAdjusters.lastDayOfMonth())
+        GeldPeriode.Jaar -> dag.withDayOfYear(1)..dag.with(TemporalAdjusters.lastDayOfYear())
     }
 
-    /** Uitgaven per categorie in de periode, grootste eerst. Procenten samen precies 100. */
-    fun perCategorie(boekingen: List<Boeking>, periode: GeldPeriode, dag: LocalDate): List<CategorieTotaal> {
+    /**
+     * Uitgaven (of inkomsten, met [soort] = In) per categorie in de periode, grootste eerst.
+     * Procenten samen precies 100. [potjeId] = alleen dat potje (`null` = alle potjes).
+     */
+    fun perCategorie(
+        boekingen: List<Boeking>,
+        periode: GeldPeriode,
+        dag: LocalDate,
+        soort: BoekSoort = BoekSoort.Uit,
+        potjeId: String? = null,
+    ): List<CategorieTotaal> {
         val bereik = bereik(periode, dag)
         val som = boekingen
-            .filter { it.soort == BoekSoort.Uit && it.datum in bereik }
+            .filter { it.soort == soort && it.datum in bereik && (potjeId == null || it.potjeId == potjeId) }
             .groupBy { it.categorie }
             .mapValues { (_, l) -> l.sumOf { it.cent } }
             .filterValues { it > 0 }

@@ -22,7 +22,7 @@ sourceSets.main {
     kotlin.srcDir(app.resolve("java"))
     // Alleen de rekenregels en de Compose-schermen; de rest bestaat alleen op Android.
     kotlin.exclude(
-        "**/MainActivity.kt", "**/Voorlezer.kt", "**/Voorbeelden.kt", "**/DashboardModel.kt", "**/Acties.kt",
+        "**/MainActivity.kt", "**/Voorlezer.kt", "**/Tekenvlak.kt", "**/PoortKaart.kt", "**/Voorbeelden.kt", "**/DashboardModel.kt", "**/Acties.kt",
         "**/data/**", "**/meldingen/**", "**/widget/**", "**/online/**",
     )
 }
@@ -34,5 +34,8 @@ tasks.register<JavaExec>("teken") {
     mainClass.set("voorproef.TekenKt")
     classpath = sourceSets.main.get().runtimeClasspath
     systemProperty("res", app.resolve("res").absolutePath)
-    args(findProperty("uit")?.toString() ?: layout.buildDirectory.dir("plaatjes").get().asFile.absolutePath)
+    args(listOfNotNull(
+        findProperty("uit")?.toString() ?: layout.buildDirectory.dir("plaatjes").get().asFile.absolutePath,
+        findProperty("alleen")?.toString(), // bv. -Palleen=3 voor alleen de Geld-plaatjes
+    ))
 }

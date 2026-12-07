@@ -13,6 +13,10 @@ data class GeldData(
     val potjes: List<Potje> = GeldStart.potjes,
     val boekingen: List<Boeking> = emptyList(),
     val tags: List<String> = GeldStart.tags,
+    /** Vaste lasten die elke maand terugkomen (bouwnacht 2). */
+    val vasteLasten: List<VasteLast> = emptyList(),
+    /** Maanden die al zijn afgesloten ("2026-11"). */
+    val afgesloten: List<String> = emptyList(),
 ) {
     fun potje(id: String?): Potje? = potjes.find { it.id == id }
 
@@ -22,7 +26,7 @@ data class GeldData(
 }
 
 /**
- * Odelia's eigen potjes (okt 2026), alleen voor de eerste keer. Daarna staan ze in geld.json en past ze ze in de app aan.
+ * Beginpotjes, alleen voor de eerste keer. De bedragen zijn verzonnen (de code is openbaar); Odelia's echte bedragen staan alleen in de app. Daarna staan ze in geld.json en past ze ze in de app aan.
  * Eerst de vaste bedragen, dan de rest in procenten (samen 100%). Saldo blijft staan, geen reset per maand.
  */
 object GeldStart {
@@ -31,9 +35,9 @@ object GeldStart {
 
     val potjes = listOf(
         Potje("inkomsten", "Inkomsten", "💜"),
-        Potje("vast", "Vaste lasten", "📱", vastCent = 41_30),
-        Potje("zorg", "Zorg", "🩺", vastCent = 180_00),
-        Potje("lekkers", "Snoep/lekkers", "🍬", vastCent = 50_00),
+        Potje("vast", "Vaste lasten", "📱", vastCent = 25_00),
+        Potje("zorg", "Zorg", "🩺", vastCent = 100_00),
+        Potje("lekkers", "Snoep/lekkers", "🍬", vastCent = 30_00),
         Potje("vrij", "Vrije geld", "👛", procent = 20),
         Potje("inv", "Investeren", "📈", procent = 30, echteRekening = true, rekening = GIRO),
         Potje("spaar", "Spaarpot", "🐷", procent = 20, echteRekening = true, rekening = ING_SPAAR),
@@ -134,6 +138,7 @@ object GeldBoek {
             GeldPeriode.Dag -> "${dagen[dag.dayOfWeek.value - 1]} ${kortDag(dag)}"
             GeldPeriode.Week -> "${kortDag(r.start)} – ${kortDag(r.endInclusive)}"
             GeldPeriode.Maand -> "${maanden[dag.monthValue - 1]} ${dag.year}"
+            GeldPeriode.Jaar -> "${dag.year}"
         }
     }
 
@@ -150,11 +155,17 @@ object GeldBoek {
         return (keuze ?: d.potjes.firstOrNull())?.id
     }
 
-    /** Uitgaven in de periode, per dag, nieuwste dag eerst. */
-    fun uitgavenPerDag(boekingen: List<Boeking>, periode: GeldPeriode, dag: LocalDate): List<GeldDag> {
+    /** Uitgaven (of inkomsten) in de periode, per dag, nieuwste dag eerst. [potjeId] `null` = alle potjes. */
+    fun uitgavenPerDag(
+        boekingen: List<Boeking>,
+        periode: GeldPeriode,
+        dag: LocalDate,
+        soort: BoekSoort = BoekSoort.Uit,
+        potjeId: String? = null,
+    ): List<GeldDag> {
         val bereik = Geld.bereik(periode, dag)
         return boekingen
-            .filter { it.soort == BoekSoort.Uit && it.datum in bereik }
+            .filter { it.soort == soort && it.datum in bereik && (potjeId == null || it.potjeId == potjeId) }
             .groupBy { it.datum }
             .toSortedMap(compareByDescending { it })
             .map { (datum, l) -> GeldDag(datum, l.reversed()) }
@@ -196,6 +207,7 @@ object GeldBoek {
         GeldPeriode.Dag -> dag.plusDays(stappen)
         GeldPeriode.Week -> dag.plusWeeks(stappen)
         GeldPeriode.Maand -> dag.plusMonths(stappen)
+        GeldPeriode.Jaar -> dag.plusYears(stappen)
     }
 }
 
@@ -235,6 +247,10 @@ object GeldJson {
             }
         })
         put("tags", JSONArray(d.tags))
+        put("vasteLasten", JSONArray().apply {
+            d.vasteLasten.forEach { v -> put(JSONObject().put("id", v.id).put("naam", v.naam).put("cent", v.cent).put("dag", v.dag).put("potje", v.potjeId)) }
+        })
+        put("afgesloten", JSONArray(d.afgesloten))
     }.toString()
 
     fun lees(tekst: String): GeldData {
@@ -281,7 +297,16 @@ object GeldJson {
             }
         }.orEmpty()
         val tags = o.optJSONArray("tags")?.let { t -> (0 until t.length()).mapNotNull { stukje { t.getString(it) } } } ?: GeldStart.tags
-        return GeldData(potjes, boekingen, tags)
+        val vaste = o.optJSONArray("vasteLasten")?.let { a ->
+            (0 until a.length()).mapNotNull { i ->
+                stukje {
+                    val x = a.getJSONObject(i)
+                    VasteLast(x.getString("id"), x.getString("naam"), x.getLong("cent"), x.optInt("dag", 1).coerceIn(1, 28), x.getString("potje"))
+                }
+            }
+        }.orEmpty()
+        val afgesloten = o.optJSONArray("afgesloten")?.let { t -> (0 until t.length()).mapNotNull { stukje { t.getString(it) } } }.orEmpty()
+        return GeldData(potjes, boekingen, tags, vaste, afgesloten)
     }
 
     private inline fun <T> stukje(maak: () -> T): T? = try {
