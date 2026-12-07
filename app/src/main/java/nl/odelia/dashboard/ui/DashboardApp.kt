@@ -180,6 +180,14 @@ fun DashboardApp(
         onOpdrachtGedaan()
     }
 
+    // Vaste betalingen (🔁 Vanzelf) boeken zodra ze aan de beurt zijn: bij openen en als de dag wisselt.
+    val vandaagGeld = staat.nu.toLocalDate()
+    LaunchedEffect(vandaagGeld, staat.geld.vasteLasten) {
+        if (nl.odelia.dashboard.logica.Vooruit.boekVast(staat.geld, vandaagGeld) != staat.geld) {
+            acties.wijzigGeld { nl.odelia.dashboard.logica.Vooruit.boekVast(it, vandaagGeld) }
+        }
+    }
+
     // Terug-knop van de telefoon: eerst menu dicht, dan een scherm terug.
     BackHandler(enabled = menuOpen || scherm != Scherm.Thuis) {
         if (menuOpen) menuOpen = false else terug()

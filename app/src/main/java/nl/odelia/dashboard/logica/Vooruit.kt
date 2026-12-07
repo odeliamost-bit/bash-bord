@@ -3,8 +3,22 @@ package nl.odelia.dashboard.logica
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** Een vaste last die elke maand terugkomt, bijv. telefoon € 12 op de 25e uit Vaste lasten (bouwnacht 2). */
-data class VasteLast(val id: String, val naam: String, val cent: Long, val dag: Int, val potjeId: String)
+/**
+ * Een vaste last die elke maand terugkomt, bijv. telefoon € 12 op de 25e uit Vaste lasten (bouwnacht 2).
+ * Dec 2026 (gewenst door Odelia): ook als **vaste betaling** die vanzelf geboekt wordt ([vanzelf]),
+ * eraf ([BoekSoort.Uit]) of erbij ([BoekSoort.In], bijv. loon). [geboekt] = laatste maand die al geboekt is ("2026-12").
+ */
+data class VasteLast(
+    val id: String,
+    val naam: String,
+    val cent: Long,
+    val dag: Int,
+    val potjeId: String,
+    val soort: BoekSoort = BoekSoort.Uit,
+    val vanzelf: Boolean = false,
+    val geboekt: String? = null,
+    val categorie: String = if (soort == BoekSoort.In) "loon" else "rek",
+)
 
 /** Eén staafje in een grafiek. */
 data class Staaf(val label: String, val waarde: Float)
@@ -98,12 +112,62 @@ object Vooruit {
 
     /** Potjes die de vaste lasten van de komende maand niet kunnen betalen. */
     fun waarschuwingen(d: GeldData, vandaag: LocalDate): List<Waarschuwing> =
-        komend(d.vasteLasten, vandaag).groupBy { it.last.potjeId }.mapNotNull { (id, k) ->
+        komend(d.vasteLasten.filter { it.soort == BoekSoort.Uit }, vandaag).groupBy { it.last.potjeId }.mapNotNull { (id, k) ->
             val p = d.potje(id) ?: return@mapNotNull null
             val saldo = Geld.saldo(p, d.boekingen)
             val nodig = k.sumOf { it.last.cent }
             if (saldo < nodig) Waarschuwing(p, saldo, nodig, k.first().datum) else null
         }
+
+    // ---------- C2. Vaste betalingen vanzelf boeken (dec 2026) ----------
+
+    /** Vaste id per maand: zo boekt een tweede apparaat (sync) nooit dubbel. */
+    fun vastId(v: VasteLast, m: YearMonth) = "vast-${v.id}-$m"
+
+    fun vastDatum(v: VasteLast, m: YearMonth): LocalDate = m.atDay(v.dag.coerceAtMost(m.lengthOfMonth()))
+
+    /**
+     * Welke maand telt als "al gedaan" als je een vaste betaling aanzet: hij begint vanaf vandaag.
+     * Is de dag deze maand al geweest, dan pas volgende maand (die betaling heb je waarschijnlijk zelf al ingevuld).
+     */
+    fun eersteGeboekt(dag: Int, vandaag: LocalDate): String {
+        val nu = YearMonth.from(vandaag)
+        return (if (dag >= vandaag.dayOfMonth) nu.minusMonths(1) else nu).toString()
+    }
+
+    /** Zet een vaste last aan of uit als vaste betaling. Aanzetten begint vanaf vandaag. */
+    fun zetVanzelf(v: VasteLast, aan: Boolean, vandaag: LocalDate): VasteLast =
+        if (aan) v.copy(vanzelf = true, geboekt = eersteGeboekt(v.dag, vandaag)) else v.copy(vanzelf = false)
+
+    /**
+     * Boek alle vaste betalingen die vandaag of eerder aan de beurt waren en nog niet geboekt zijn.
+     * Was de app een tijd niet open, dan worden gemiste maanden ingehaald (max 12).
+     * Een boeking die Odelia zelf weggooit, komt niet terug ([VasteLast.geboekt] schuift mee).
+     */
+    fun boekVast(d: GeldData, vandaag: LocalDate): GeldData {
+        val nu = YearMonth.from(vandaag)
+        val ids = d.boekingen.mapTo(HashSet()) { it.id }
+        val erbij = mutableListOf<Boeking>()
+        val lasten = d.vasteLasten.map { v ->
+            if (!v.vanzelf || v.cent <= 0 || d.potje(v.potjeId) == null) return@map v
+            val gedaan = v.geboekt?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+                ?: YearMonth.parse(eersteGeboekt(v.dag, vandaag))
+            var m = maxOf(gedaan.plusMonths(1), nu.minusMonths(11))
+            var laatst = gedaan
+            while (m <= nu && !vastDatum(v, m).isAfter(vandaag)) {
+                val id = vastId(v, m)
+                if (id !in ids) {
+                    erbij += Boeking(id, v.soort, v.cent, v.potjeId, v.categorie, vastDatum(v, m), notitie = "🔁 ${v.naam}")
+                    ids += id
+                }
+                laatst = m
+                m = m.plusMonths(1)
+            }
+            if (laatst == gedaan && v.geboekt != null) v else v.copy(geboekt = laatst.toString())
+        }
+        if (erbij.isEmpty() && lasten == d.vasteLasten) return d
+        return d.copy(boekingen = d.boekingen + erbij, vasteLasten = lasten)
+    }
 
     // ---------- D. Wensen bij een potje ----------
 

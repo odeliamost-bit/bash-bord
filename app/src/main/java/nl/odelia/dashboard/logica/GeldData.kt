@@ -248,7 +248,14 @@ object GeldJson {
         })
         put("tags", JSONArray(d.tags))
         put("vasteLasten", JSONArray().apply {
-            d.vasteLasten.forEach { v -> put(JSONObject().put("id", v.id).put("naam", v.naam).put("cent", v.cent).put("dag", v.dag).put("potje", v.potjeId)) }
+            d.vasteLasten.forEach { v ->
+                put(JSONObject().put("id", v.id).put("naam", v.naam).put("cent", v.cent).put("dag", v.dag).put("potje", v.potjeId).apply {
+                    if (v.soort != BoekSoort.Uit) put("soort", v.soort.name)
+                    if (v.vanzelf) put("vanzelf", true)
+                    v.geboekt?.let { put("geboekt", it) }
+                    put("categorie", v.categorie)
+                })
+            }
         })
         put("afgesloten", JSONArray(d.afgesloten))
     }.toString()
@@ -301,7 +308,14 @@ object GeldJson {
             (0 until a.length()).mapNotNull { i ->
                 stukje {
                     val x = a.getJSONObject(i)
-                    VasteLast(x.getString("id"), x.getString("naam"), x.getLong("cent"), x.optInt("dag", 1).coerceIn(1, 28), x.getString("potje"))
+                    val soort = if (x.optString("soort") == BoekSoort.In.name) BoekSoort.In else BoekSoort.Uit
+                    VasteLast(
+                        x.getString("id"), x.getString("naam"), x.getLong("cent"), x.optInt("dag", 1).coerceIn(1, 28), x.getString("potje"),
+                        soort = soort,
+                        vanzelf = x.optBoolean("vanzelf"),
+                        geboekt = x.optString("geboekt").ifEmpty { null },
+                        categorie = x.optString("categorie").ifEmpty { if (soort == BoekSoort.In) "loon" else "rek" },
+                    )
                 }
             }
         }.orEmpty()
