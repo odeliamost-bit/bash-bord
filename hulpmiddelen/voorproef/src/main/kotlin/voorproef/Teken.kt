@@ -94,6 +94,8 @@ fun main(args: Array<String>) {
     teken("32-geld-grafiek", 411, 1500) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Grafiek))) }
     teken("33-geld-tablet", 1280, 800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
+    teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
+    teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
 }
 
 /** Verzonnen geld voor de plaatjes: een paar maanden boodschappen, lekkers en loon. */
@@ -114,5 +116,10 @@ private fun voorbeeldGeld(): GeldData {
         ).filter { it.cent > 0 }
     }
     val potjes = GeldStart.potjes.mapIndexed { n, p -> p.copy(startCent = listOf(5_000L, 2_500, 14_000, 1_250, 8_000, 30_000, 25_250, 40_000, 4_000)[n % 9]) }
-    return GeldData(potjes = potjes, boekingen = boekingen)
+    val vaste = listOf(
+        nl.odelia.dashboard.logica.VasteLast("h", "Huur", 50_000, 1, "vast", vanzelf = true, geboekt = "2026-12"),
+        nl.odelia.dashboard.logica.VasteLast("t", "Telefoon", 1_250, 25, "vast"),
+        nl.odelia.dashboard.logica.VasteLast("l", "Loon", 120_000, 24, "inkomsten", soort = BoekSoort.In, vanzelf = true, geboekt = "2026-11"),
+    )
+    return GeldData(potjes = potjes, boekingen = boekingen, vasteLasten = vaste)
 }

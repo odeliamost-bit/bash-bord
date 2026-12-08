@@ -1,5 +1,6 @@
 package nl.odelia.dashboard.ui.geld
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -72,6 +73,7 @@ data class GeldBegin(
     val invoer: Boolean = false,
     val kalender: Boolean = false,
     val verdelen: Boolean = false,
+    val overboeken: Boolean = false,
 )
 
 /** Vanaf deze breedte staan de ring en de potjes naast elkaar (tablet). */
@@ -106,6 +108,7 @@ fun GeldScherm(
     var kijkPotje by remember { mutableStateOf<String?>(null) }
     var potjeKiezen by remember { mutableStateOf(false) }
     var totaalAanpassen by remember { mutableStateOf(false) }
+    var overboekOpen by remember { mutableStateOf(begin.overboeken) }
 
     fun lees(tekst: String) {
         if (!acties.voorlezen(tekst)) onMelding("Voorlezen lukt nog niet. Staat er een Nederlandse stem op je telefoon?")
@@ -119,6 +122,21 @@ fun GeldScherm(
         val breed = maxWidth >= Breed
         val tabs = if (breed) listOf(GeldTab.Overzicht, GeldTab.Grafiek) else GeldTab.entries.toList()
         val tabNu = if (tab in tabs) tab else GeldTab.Overzicht
+
+        // Slim terug (gewenst door Odelia, 7 dec 2026): eerst wat open staat dicht, dan naar het eerste tabje, dan pas naar Thuis.
+        // Geldt voor de ← bovenaan én de terug-knop/veeg van de telefoon. Vensters sluiten zelf al bij terug.
+        val ietsOpen = invoerOpen || verdelenOpen || logboekOpen || tabNu != GeldTab.Overzicht
+        fun terugSlim() {
+            when {
+                invoerOpen -> invoerOpen = false
+                verdelenOpen -> verdelenOpen = false
+                logboekOpen -> logboekOpen = false
+                tabNu != GeldTab.Overzicht -> tab = GeldTab.Overzicht
+                else -> onTerug()
+            }
+            scope.launch { scroll.animateScrollTo(0) }
+        }
+        BackHandler(enabled = ietsOpen) { terugSlim() }
 
         Box(Modifier.fillMaxSize().verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -141,12 +159,12 @@ fun GeldScherm(
                 if (breed) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         // Vaste breedte: de titel in TerugBalk neemt anders alle ruimte
-                        Box(Modifier.width(170.dp)) { TerugBalk("Geld", onTerug) }
+                        Box(Modifier.width(170.dp)) { TerugBalk("Geld", ::terugSlim) }
                         Box(Modifier.weight(1f)) { kop() }
                         tabjes(Modifier.widthIn(max = 360.dp))
                     }
                 } else {
-                    TerugBalk("Geld", onTerug)
+                    TerugBalk("Geld", ::terugSlim)
                     kop()
                     tabjes(Modifier)
                 }
@@ -176,11 +194,7 @@ fun GeldScherm(
                     ActieKnopjes(
                         verdelenOpen = verdelenOpen,
                         logboekOpen = logboekOpen,
-                        onOverboeken = {
-                            invoerSoort = BoekSoort.Over
-                            invoerOpen = true
-                            scope.launch { scroll.animateScrollTo(0) }
-                        },
+                        onOverboeken = { overboekOpen = true },
                         onVerdelen = { verdelenOpen = !verdelenOpen },
                         onLogboek = { logboekOpen = !logboekOpen },
                     )
@@ -221,6 +235,9 @@ fun GeldScherm(
 
     if (potjeKiezen) {
         PotjeKeuzeVenster(data, kijkPotje, onKies = { kijkPotje = it; potjeKiezen = false }, onSluit = { potjeKiezen = false })
+    }
+    if (overboekOpen) {
+        OverboekVenster(data, vandaag, acties, onMelding, onSluit = { overboekOpen = false })
     }
     if (totaalAanpassen) {
         TotaalVenster(data, acties, onMelding, onSluit = { totaalAanpassen = false })

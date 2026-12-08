@@ -107,11 +107,12 @@ internal fun InvoerPaneel(
 
     Paneel {
         Segment(
-            listOf(BoekSoort.Uit, BoekSoort.In, BoekSoort.Over), soort,
-            { when (it) { BoekSoort.Uit -> "➖ Uitgave"; BoekSoort.In -> "➕ Inkomen"; BoekSoort.Over -> "🔁 Sparen" } },
+            // Overboeken tussen potjes heeft een eigen venster (knopje 🔁 bij Potjes)
+            if (beginSoort == BoekSoort.Over) listOf(BoekSoort.Uit, BoekSoort.In, BoekSoort.Over) else listOf(BoekSoort.Uit, BoekSoort.In), soort,
+            { when (it) { BoekSoort.Uit -> "➖ Uitgave"; BoekSoort.In -> "➕ Inkomen"; BoekSoort.Over -> "🔁 Overboeken" } },
             ::kiesSoort, maat = 14.sp, hoogte = 46.dp,
         )
-        BedragVeld(tekst, { tekst = it }, "Bedrag") { Tekst("🧮", 26.sp) }
+        BedragVeld(tekst, { tekst = it }, "Bedrag")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(2, 5, 10, 20).forEach { n ->
                 Chip("€$n", cent == n * 100L, { tekst = "$n,00" }, Modifier.weight(1f), vorm = RoundedCornerShape(16.dp))

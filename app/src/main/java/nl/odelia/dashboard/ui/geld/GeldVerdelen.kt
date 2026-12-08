@@ -331,7 +331,12 @@ internal fun PotjeVenster(
     var saldoTekst by remember { mutableStateOf(potje?.let { invulTekst(data.saldo(it.id)) }.orEmpty()) }
     val saldoVeld: @Composable () -> Unit = {
         GeldKopje("Er zit nu in (€)")
-        Invoer(saldoTekst, { saldoTekst = it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' } }, "0,00", toetsen = KeyboardType.Decimal)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f)) {
+                Invoer(saldoTekst, { saldoTekst = it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' } }, "0,00", toetsen = KeyboardType.Decimal)
+            }
+            RekenKnop(saldoTekst) { saldoTekst = it }
+        }
     }
     val emojis = listOf("🫙", "👛", "🐷", "📈", "🛟", "🩺", "📱", "🍬", "✈️", "🌿", "⛪", "🎁", "💜", "🏠", "🎓", "🐾")
 
