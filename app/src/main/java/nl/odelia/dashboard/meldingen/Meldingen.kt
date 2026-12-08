@@ -42,7 +42,6 @@ object Meldingen {
             listOf(
                 NotificationChannel(KANAAL_KLOK, "In- en uitklokken", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_ONTHOUD, "Onthoud: seintje de dag ervoor", NotificationManager.IMPORTANCE_HIGH),
-                NotificationChannel(KANAAL_OCHTEND, "Ochtendmelding", NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(KANAAL_URENMAIL, "Urenmail klaar", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_CYCLUS, "Cyclus: seintje 2 dagen ervoor", NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(KANAAL_GELD, "Geld: in welk potje? (uit een ING-melding)", NotificationManager.IMPORTANCE_HIGH),
@@ -57,6 +56,8 @@ object Meldingen {
                 },
             ),
         )
+        // Ochtendmelding is weg (8 dec 2026): ook het kanaal uit de Android-instellingen halen.
+        nm.deleteNotificationChannel(KANAAL_OCHTEND)
     }
 
     /** Tik op de melding: open de app (eventueel op een bepaald scherm). */

@@ -27,7 +27,6 @@ data class InstellingenData(
     val seintjeOm: LocalTime = Instellingen.SEINTJE_OM,
     val weekdoel: Float = Instellingen.WEEKDOEL,
     val klokHerinnering: Boolean = true,
-    val ochtendMelding: Boolean = true,
     val urenmailSeintje: Boolean = true,
     val deadlineSeintje: Boolean = true,
     /** Zichtbare tegels, in deze volgorde. Wat er niet in staat, is verborgen. */
@@ -71,7 +70,6 @@ object InstellingenJson {
         .put("seintjeOm", d.seintjeOm.toString())
         .put("weekdoel", d.weekdoel.toDouble())
         .put("klokHerinnering", d.klokHerinnering)
-        .put("ochtendMelding", d.ochtendMelding)
         .put("urenmailSeintje", d.urenmailSeintje)
         .put("deadlineSeintje", d.deadlineSeintje)
         .put("tegels", JSONArray(d.tegels.map { it.name }))
@@ -119,7 +117,6 @@ object InstellingenJson {
             weekdoel = x.optDouble("weekdoel", s.weekdoel.toDouble()).toFloat()
                 .takeIf { !it.isNaN() }?.coerceIn(InstellingenData.MIN_WEEKDOEL, InstellingenData.MAX_WEEKDOEL) ?: s.weekdoel,
             klokHerinnering = x.optBoolean("klokHerinnering", s.klokHerinnering),
-            ochtendMelding = x.optBoolean("ochtendMelding", s.ochtendMelding),
             urenmailSeintje = x.optBoolean("urenmailSeintje", s.urenmailSeintje),
             deadlineSeintje = x.optBoolean("deadlineSeintje", s.deadlineSeintje),
             tegels = tegels,

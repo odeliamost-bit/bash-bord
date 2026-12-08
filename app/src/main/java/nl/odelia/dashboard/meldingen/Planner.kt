@@ -47,20 +47,19 @@ object Planner {
             stop(context, HERINNER_UIT, 2)
         }
 
-        // Vangnet: nog ingeklokt? Dan komt de herinnering nog 2 keer, en om 18:00 klokt de app zelf uit.
+        // Vangnet: nog ingeklokt? Dan komt de herinnering nog 2 keer.
+        // Zelf uitklokken om 18:00 doet de app niet meer (gekozen door Odelia, 8 dec 2026): oude wekker weghalen.
         val weer = if (klok.isIn && ins.klokHerinnering) Vangnet.nogEens(ins.uitklokken, nu) else null
         if (weer != null) zet(context, HERINNER_UIT_WEER, 6, weer) else stop(context, HERINNER_UIT_WEER, 6)
-        val vangnet = nu.toLocalDate().atTime(Vangnet.OM)
-        if (klok.isIn && ins.klokHerinnering && vangnet.isAfter(nu)) zet(context, VANGNET, 7, vangnet) else stop(context, VANGNET, 7)
+        stop(context, VANGNET, 7)
 
         // Poort-check (bouwnacht 2): na 16:00 om de 17 min, alleen als hij aan staat en ze nog ingeklokt is.
         val poort = Bestanden.poort(context).nu()
         val check = if (klok.isIn && Poort.klaar(poort) && Instellingen.isWerkdag(nu.toLocalDate())) Poort.volgende(nu, Vangnet.OM) else null
         if (check != null) zet(context, POORT, 9, check) else stop(context, POORT, 9)
 
-        // Ochtendmelding: 20 minuten na inklokken (alleen de eerste keer vandaag).
-        val ochtend = klok.vandaag.begin?.let { nu.toLocalDate().atTime(it).plusMinutes(Instellingen.OCHTEND_NA_MINUTEN) }
-        if (ins.ochtendMelding && klok.isIn && ochtend != null && ochtend.isAfter(nu)) zet(context, OCHTEND, 3, ochtend) else stop(context, OCHTEND, 3)
+        // Ochtendmelding is weg (gekozen door Odelia, 8 dec 2026): oude wekker weghalen.
+        stop(context, OCHTEND, 3)
 
         // Urenmail: vrijdag, 30 minuten na uitklokken.
         val uit = klok.vandaag.eind

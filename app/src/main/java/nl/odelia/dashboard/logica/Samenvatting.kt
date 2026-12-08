@@ -28,14 +28,3 @@ data class Overzicht(
         }
     }
 }
-
-/** Tekst voor de ochtendmelding: wat staat er vandaag en deze week. */
-fun ochtendTekst(items: List<Onthoud>, vandaag: LocalDate): String {
-    val o = Overzicht.van(items, vandaag)
-    if (o.isLeeg) return "Er staat vandaag en deze week niks bijzonders. Fijne dag!"
-    return buildList {
-        if (o.vandaag.isNotEmpty()) add("Vandaag: " + o.vandaag.joinToString(", ") { it.titel })
-        if (o.dezeWeek.isNotEmpty()) add("Deze week: " + o.dezeWeek.joinToString(", ") { "${it.titel} (${korteDatum(it.wanneer!!)})" })
-        if (o.teLaat.isNotEmpty()) add("Nog open: " + o.teLaat.joinToString(", ") { it.titel })
-    }.joinToString("\n")
-}
