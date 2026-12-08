@@ -180,6 +180,20 @@ fun DashboardApp(
         onOpdrachtGedaan()
     }
 
+    // Vaste betalingen: ING-betalingen die elke maand terugkomen herkennen, en 🔁 Vanzelf-betalingen boeken.
+    // Bij openen, als de dag wisselt en als er iets bij Geld verandert.
+    val vandaagGeld = staat.nu.toLocalDate()
+    LaunchedEffect(vandaagGeld, staat.geld) {
+        val g = staat.geld
+        if (nl.odelia.dashboard.logica.Vooruit.bijwerken(g, vandaagGeld) != g) {
+            val herkend = nl.odelia.dashboard.logica.Vooruit.herkenVast(g, vandaagGeld)
+            acties.wijzigGeld { nl.odelia.dashboard.logica.Vooruit.bijwerken(it, vandaagGeld) }
+            herkend.firstOrNull()?.let { v ->
+                toon("📅 Nieuwe vaste betaling: ${v.naam}, elke ${v.dag}e. Staat bij Geld → Potjes.")
+            }
+        }
+    }
+
     // Terug-knop van de telefoon: eerst menu dicht, dan een scherm terug.
     BackHandler(enabled = menuOpen || scherm != Scherm.Thuis) {
         if (menuOpen) menuOpen = false else terug()

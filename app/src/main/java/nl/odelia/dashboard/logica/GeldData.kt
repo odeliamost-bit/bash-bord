@@ -17,6 +17,8 @@ data class GeldData(
     val vasteLasten: List<VasteLast> = emptyList(),
     /** Maanden die al zijn afgesloten ("2026-11"). */
     val afgesloten: List<String> = emptyList(),
+    /** ING-winkels (sleutel) die Odelia als vaste betaling weggooide: niet opnieuw vanzelf toevoegen (dec 2026). */
+    val vastNee: List<String> = emptyList(),
 ) {
     fun potje(id: String?): Potje? = potjes.find { it.id == id }
 
@@ -248,9 +250,18 @@ object GeldJson {
         })
         put("tags", JSONArray(d.tags))
         put("vasteLasten", JSONArray().apply {
-            d.vasteLasten.forEach { v -> put(JSONObject().put("id", v.id).put("naam", v.naam).put("cent", v.cent).put("dag", v.dag).put("potje", v.potjeId)) }
+            d.vasteLasten.forEach { v ->
+                put(JSONObject().put("id", v.id).put("naam", v.naam).put("cent", v.cent).put("dag", v.dag).put("potje", v.potjeId).apply {
+                    if (v.soort != BoekSoort.Uit) put("soort", v.soort.name)
+                    if (v.vanzelf) put("vanzelf", true)
+                    v.geboekt?.let { put("geboekt", it) }
+                    v.ing?.let { put("ing", it) }
+                    put("categorie", v.categorie)
+                })
+            }
         })
         put("afgesloten", JSONArray(d.afgesloten))
+        if (d.vastNee.isNotEmpty()) put("vastNee", JSONArray(d.vastNee))
     }.toString()
 
     fun lees(tekst: String): GeldData {
@@ -301,12 +312,21 @@ object GeldJson {
             (0 until a.length()).mapNotNull { i ->
                 stukje {
                     val x = a.getJSONObject(i)
-                    VasteLast(x.getString("id"), x.getString("naam"), x.getLong("cent"), x.optInt("dag", 1).coerceIn(1, 28), x.getString("potje"))
+                    val soort = if (x.optString("soort") == BoekSoort.In.name) BoekSoort.In else BoekSoort.Uit
+                    VasteLast(
+                        x.getString("id"), x.getString("naam"), x.getLong("cent"), x.optInt("dag", 1).coerceIn(1, 28), x.getString("potje"),
+                        soort = soort,
+                        vanzelf = x.optBoolean("vanzelf"),
+                        geboekt = x.optString("geboekt").ifEmpty { null },
+                        categorie = x.optString("categorie").ifEmpty { if (soort == BoekSoort.In) "loon" else "rek" },
+                        ing = x.optString("ing").ifEmpty { null },
+                    )
                 }
             }
         }.orEmpty()
         val afgesloten = o.optJSONArray("afgesloten")?.let { t -> (0 until t.length()).mapNotNull { stukje { t.getString(it) } } }.orEmpty()
-        return GeldData(potjes, boekingen, tags, vaste, afgesloten)
+        val vastNee = o.optJSONArray("vastNee")?.let { t -> (0 until t.length()).mapNotNull { stukje { t.getString(it) } } }.orEmpty()
+        return GeldData(potjes, boekingen, tags, vaste, afgesloten, vastNee)
     }
 
     private inline fun <T> stukje(maak: () -> T): T? = try {
