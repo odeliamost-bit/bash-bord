@@ -53,7 +53,7 @@ object Planner {
         if (weer != null) zet(context, HERINNER_UIT_WEER, 6, weer) else stop(context, HERINNER_UIT_WEER, 6)
         stop(context, VANGNET, 7)
 
-        // Poort-check (bouwnacht 2): na 16:00 om de 17 min, alleen als hij aan staat en ze nog ingeklokt is.
+        // Poort-check (bouwnacht 2): na 16:00 om de 15 min, alleen als hij aan staat en ze nog ingeklokt is.
         val poort = Bestanden.poort(context).nu()
         val check = if (klok.isIn && Poort.klaar(poort) && Instellingen.isWerkdag(nu.toLocalDate())) Poort.volgende(nu, Vangnet.OM) else null
         if (check != null) zet(context, POORT, 9, check) else stop(context, POORT, 9)
