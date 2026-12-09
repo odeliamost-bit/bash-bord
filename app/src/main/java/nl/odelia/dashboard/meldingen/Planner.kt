@@ -40,8 +40,9 @@ object Planner {
         val ins = Bestanden.instellingen(context).nu()
 
         if (ins.klokHerinnering) {
-            zet(context, HERINNER_IN, 1, volgendeWerkdagOm(ins.inklokken, nu))
-            zet(context, HERINNER_UIT, 2, volgendeWerkdagOm(ins.uitklokken, nu))
+            // Vakantie-stand: vakantiedagen tellen niet als werkdag.
+            zet(context, HERINNER_IN, 1, volgendeWerkdagOm(ins.inklokken, nu) { !ins.opVakantie(it) })
+            zet(context, HERINNER_UIT, 2, volgendeWerkdagOm(ins.uitklokken, nu) { !ins.opVakantie(it) })
         } else {
             stop(context, HERINNER_IN, 1)
             stop(context, HERINNER_UIT, 2)
@@ -65,7 +66,7 @@ object Planner {
         // Urenmail: vrijdag, 30 minuten na uitklokken.
         val uit = klok.vandaag.eind
         val mail = uit?.let { nu.toLocalDate().atTime(it).plusMinutes(Instellingen.URENMAIL_NA_MINUTEN) }
-        if (ins.urenmailSeintje && nu.dayOfWeek == DayOfWeek.FRIDAY && !klok.isIn && mail != null && mail.isAfter(nu)) {
+        if (ins.urenmailSeintje && nu.dayOfWeek == DayOfWeek.FRIDAY && !ins.opVakantie(nu.toLocalDate()) && !klok.isIn && mail != null && mail.isAfter(nu)) {
             zet(context, URENMAIL, 4, mail)
         } else {
             stop(context, URENMAIL, 4)
@@ -75,7 +76,7 @@ object Planner {
         // Dan komt het urenmail-seintje toch, om de uitkloktijd + 30 min. Anders regelt de gewone urenmail het.
         val vrijdag = volgendeVrijdagOm(ins.uitklokken.plusMinutes(Instellingen.URENMAIL_NA_MINUTEN), nu)
         val vandaagGeklokt = vrijdag.toLocalDate() == nu.toLocalDate() && (klok.isIn || klok.vandaag.eind != null)
-        if (ins.urenmailSeintje && !vandaagGeklokt) zet(context, URENMAIL, 8, vrijdag) else stop(context, URENMAIL, 8)
+        if (ins.urenmailSeintje && !vandaagGeklokt && !ins.opVakantie(vrijdag.toLocalDate())) zet(context, URENMAIL, 8, vrijdag) else stop(context, URENMAIL, 8)
 
         // Seintje de dag ervoor, voor alles met een datum.
         opslag.onthoudNu()
@@ -98,10 +99,12 @@ object Planner {
         return dag.atTime(tijd)
     }
 
-    /** Eerstvolgende werkdag (ma–vr) om [tijd], vanaf nu. */
-    fun volgendeWerkdagOm(tijd: LocalTime, nu: LocalDateTime): LocalDateTime {
+    /** Eerstvolgende werkdag (ma–vr) om [tijd], vanaf nu. [telt] = false slaat een dag over (bijv. vakantie). */
+    fun volgendeWerkdagOm(tijd: LocalTime, nu: LocalDateTime, telt: (LocalDate) -> Boolean = { true }): LocalDateTime {
         var dag: LocalDate = nu.toLocalDate()
-        while (!Instellingen.isWerkdag(dag) || !dag.atTime(tijd).isAfter(nu)) dag = dag.plusDays(1)
+        // Hooguit 2 jaar vooruit kijken, zodat een rare vakantiedatum nooit blijft hangen.
+        val grens = dag.plusYears(2)
+        while ((!Instellingen.isWerkdag(dag) || !telt(dag) || !dag.atTime(tijd).isAfter(nu)) && dag.isBefore(grens)) dag = dag.plusDays(1)
         return dag.atTime(tijd)
     }
 

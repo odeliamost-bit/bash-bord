@@ -39,7 +39,8 @@ class Ontvanger : BroadcastReceiver() {
             Planner.HERINNER_IN -> {
                 // Gisteren (of eerder) vergeten uit te klokken en het vangnet gemist: nu alsnog.
                 if (klok.vergeten != null) klokZelfUit(context)
-                if (Instellingen.isWerkdag(LocalDate.now()) && !klok.isIn && klok.vandaag.soort == DagSoort.Leeg) {
+                val vakantie = Bestanden.instellingen(context).nu().opVakantie(LocalDate.now())
+                if (Instellingen.isWerkdag(LocalDate.now()) && !vakantie && !klok.isIn && klok.vandaag.soort == DagSoort.Leeg) {
                     Meldingen.toon(
                         context, Meldingen.ID_KLOK, Meldingen.KANAAL_KLOK,
                         "Vergeet niet in te klokken", "Tik op Inklokken als je begonnen bent.",

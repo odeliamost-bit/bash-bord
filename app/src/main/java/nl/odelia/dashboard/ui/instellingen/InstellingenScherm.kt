@@ -30,12 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.LocalDate
 import java.time.LocalTime
 import nl.odelia.dashboard.logica.InstellingenData
 import nl.odelia.dashboard.logica.TegelSoort
@@ -44,6 +46,7 @@ import nl.odelia.dashboard.ui.AppStaat
 import nl.odelia.dashboard.ui.Plek
 import nl.odelia.dashboard.ui.geld.SyncKaart
 import nl.odelia.dashboard.ui.menu.MenuIcoon
+import nl.odelia.dashboard.ui.onderdelen.DatumKiezer
 import nl.odelia.dashboard.ui.onderdelen.GroteKnop
 import nl.odelia.dashboard.ui.onderdelen.Schakelaar
 import nl.odelia.dashboard.ui.onderdelen.Tekst
@@ -53,9 +56,19 @@ import nl.odelia.dashboard.ui.onderdelen.ZachteKnop
 import nl.odelia.dashboard.ui.onderdelen.klei
 import nl.odelia.dashboard.ui.theme.Kleur
 
-private enum class InstTab(val label: String) { Instellingen("⚙️ Instellingen"), Backup("💾 Back-up") }
+/**
+ * De tabjes van Instellingen (gekozen door Odelia, dec 2026: tabjes in plaats van één lange lijst).
+ * Plaatje boven het woord, net als bij Geld.
+ */
+private enum class InstTab(val emoji: String, val naam: String) {
+    Uiterlijk("🎨", "Uiterlijk"),
+    Meldingen("🔔", "Seintjes"),
+    Werk("⏱️", "Werk"),
+    Online("☁️", "Online"),
+    Backup("💾", "Back-up"),
+}
 
-/** Instellingen en back-up, met twee tabjes. */
+/** Instellingen en back-up, met vijf tabjes. */
 @Composable
 fun InstellingenScherm(
     staat: AppStaat,
@@ -63,8 +76,11 @@ fun InstellingenScherm(
     onTerug: () -> Unit,
     onMelding: (String) -> Unit,
     modifier: Modifier = Modifier,
+    begin: Int = 0,
 ) {
-    var tab by rememberSaveable { mutableStateOf(InstTab.Instellingen) }
+    var tab by rememberSaveable { mutableStateOf(InstTab.entries.getOrElse(begin) { InstTab.Uiterlijk }) }
+    val ins = staat.instellingen
+    val wijzig = acties::wijzigInstellingen
 
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -77,13 +93,18 @@ fun InstellingenScherm(
             TerugBalk(Plek.Instellingen.label, onTerug)
             Tabjes(tab) { tab = it }
             when (tab) {
-                InstTab.Instellingen -> {
+                InstTab.Uiterlijk -> UiterlijkTab(ins, wijzig)
+                InstTab.Meldingen -> MeldingenTab(ins, wijzig)
+                InstTab.Werk -> {
+                    VakantieKaart(ins, staat.nu.toLocalDate(), wijzig)
+                    WeekdoelKaart(ins, wijzig)
+                    PoortKaart(acties)
+                }
+                InstTab.Online -> {
                     SyncKaart(staat.sync, acties)
                     PrivacyKaart()
-                    PoortKaart(acties)
-                    LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)
-                    InstellingenTab(staat.instellingen, acties::wijzigInstellingen)
+                    LogboekKaart(staat.logboek)
                 }
                 InstTab.Backup -> BackupTab(acties, onMelding)
             }
@@ -96,28 +117,34 @@ private fun Tabjes(gekozen: InstTab, onKies: (InstTab) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(Kleur.Kaart.copy(alpha = 0.7f), CircleShape)
-            .border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .background(Kleur.Kaart.copy(alpha = 0.7f), RoundedCornerShape(26.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(26.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         InstTab.entries.forEach { t ->
             val aan = t == gekozen
-            Box(
+            val vorm = RoundedCornerShape(22.dp)
+            Column(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = 52.dp)
+                    .heightIn(min = 60.dp)
                     .then(
                         if (aan) Modifier
-                            .shadow(6.dp, CircleShape, ambientColor = Kleur.KaartSchaduw, spotColor = Kleur.KaartSchaduw)
-                            .background(Kleur.Kaart, CircleShape)
+                            .shadow(6.dp, vorm, ambientColor = Kleur.KaartSchaduw, spotColor = Kleur.KaartSchaduw)
+                            .background(Kleur.Kaart, vorm)
                         else Modifier,
                     )
-                    .clip(CircleShape)
-                    .selectable(selected = aan, onClick = { onKies(t) }, role = Role.Tab),
-                contentAlignment = Alignment.Center,
+                    .clip(vorm)
+                    .selectable(selected = aan, onClick = { onKies(t) }, role = Role.Tab)
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Tekst(t.label, 17.sp, kleur = if (aan) Kleur.Inkt else Kleur.InktZacht, eenRegel = true)
+                // Vaste maat, ook bij grote tekst: anders past het woord niet in het tabje.
+                val maat = with(LocalDensity.current) { 11.5.dp.toSp() }
+                Tekst(t.emoji, with(LocalDensity.current) { 22.dp.toSp() }, eenRegel = true)
+                Tekst(t.naam, maat, dikte = FontWeight.ExtraBold, kleur = if (aan) Kleur.Inkt else Kleur.InktZacht, eenRegel = true)
             }
         }
     }
@@ -126,35 +153,9 @@ private fun Tabjes(gekozen: InstTab, onKies: (InstTab) -> Unit) {
 // ---------- Instellingen ----------
 
 @Composable
-private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -> InstellingenData) -> Unit) {
-    var kiesTijd by remember { mutableStateOf<TijdVraag?>(null) }
-
+private fun UiterlijkTab(ins: InstellingenData, wijzig: ((InstellingenData) -> InstellingenData) -> Unit) {
     Kaart("🔠 Tekst") {
         AanUit("Grote tekst", "Alle letters groter (alleen op dit apparaat)", ins.groteTekst) { wijzig { it.copy(groteTekst = !it.groteTekst) } }
-    }
-
-    Kaart("⏰ Herinneringen") {
-        AanUit("In- en uitklokken", "Seintje op werkdagen", ins.klokHerinnering) { wijzig { it.copy(klokHerinnering = !it.klokHerinnering) } }
-        if (ins.klokHerinnering) {
-            TijdRegel("Inklokken om", ins.inklokken) { kiesTijd = TijdVraag("Inklokken om", ins.inklokken) { t -> wijzig { it.copy(inklokken = t) } } }
-            TijdRegel("Uitklokken om", ins.uitklokken) { kiesTijd = TijdVraag("Uitklokken om", ins.uitklokken) { t -> wijzig { it.copy(uitklokken = t) } } }
-        }
-        AanUit("Ochtendmelding", "20 min na inklokken: wat staat er vandaag", ins.ochtendMelding) { wijzig { it.copy(ochtendMelding = !it.ochtendMelding) } }
-        AanUit("Urenmail-seintje", "Vrijdag na uitklokken", ins.urenmailSeintje) { wijzig { it.copy(urenmailSeintje = !it.urenmailSeintje) } }
-        AanUit("Seintje voor afspraken", "De dag ervoor", ins.deadlineSeintje) { wijzig { it.copy(deadlineSeintje = !it.deadlineSeintje) } }
-        if (ins.deadlineSeintje) {
-            TijdRegel("Seintje om", ins.seintjeOm) { kiesTijd = TijdVraag("Seintje om", ins.seintjeOm) { t -> wijzig { it.copy(seintjeOm = t) } } }
-        }
-    }
-
-    Kaart("🎯 Weekdoel") {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ZachteKnop("−", onClick = { wijzig { it.copy(weekdoel = InstellingenData.weekdoelStap(it.weekdoel, -1)) } },
-                modifier = Modifier.semantics { contentDescription = "Uur minder" })
-            Tekst("${ins.weekdoel.toInt()} uur", 26.sp, modifier = Modifier.weight(1f))
-            ZachteKnop("+", onClick = { wijzig { it.copy(weekdoel = InstellingenData.weekdoelStap(it.weekdoel, 1)) } },
-                modifier = Modifier.semantics { contentDescription = "Uur meer" })
-        }
     }
 
     Kaart("🧩 Tegels op Thuis") {
@@ -204,10 +205,92 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
         }
     }
 
+}
+
+@Composable
+private fun MeldingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -> InstellingenData) -> Unit) {
+    var kiesTijd by remember { mutableStateOf<TijdVraag?>(null) }
+
+    Kaart("⏰ Klok-seintjes") {
+        AanUit("In- en uitklokken", "Seintje op werkdagen", ins.klokHerinnering) { wijzig { it.copy(klokHerinnering = !it.klokHerinnering) } }
+        if (ins.klokHerinnering) {
+            TijdRegel("Inklokken om", ins.inklokken) { kiesTijd = TijdVraag("Inklokken om", ins.inklokken) { t -> wijzig { it.copy(inklokken = t) } } }
+            TijdRegel("Uitklokken om", ins.uitklokken) { kiesTijd = TijdVraag("Uitklokken om", ins.uitklokken) { t -> wijzig { it.copy(uitklokken = t) } } }
+        }
+    }
+
+    Kaart("📬 Andere seintjes") {
+        AanUit("Ochtendmelding", "20 min na inklokken: wat staat er vandaag", ins.ochtendMelding) { wijzig { it.copy(ochtendMelding = !it.ochtendMelding) } }
+        AanUit("Urenmail-seintje", "Vrijdag na uitklokken", ins.urenmailSeintje) { wijzig { it.copy(urenmailSeintje = !it.urenmailSeintje) } }
+        AanUit("Seintje voor afspraken", "De dag ervoor", ins.deadlineSeintje) { wijzig { it.copy(deadlineSeintje = !it.deadlineSeintje) } }
+        if (ins.deadlineSeintje) {
+            TijdRegel("Seintje om", ins.seintjeOm) { kiesTijd = TijdVraag("Seintje om", ins.seintjeOm) { t -> wijzig { it.copy(seintjeOm = t) } } }
+        }
+    }
+
+    Kaart("📚 Leren", "Na hoeveel minuten leren krijg je een pauze-seintje? De focus-klok duurt ook zo lang.") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ZachteKnop("−", onClick = { wijzig { it.copy(lerenMinuten = InstellingenData.lerenStap(it.lerenMinuten, -1)) } },
+                modifier = Modifier.semantics { contentDescription = "5 minuten minder" })
+            Tekst("${ins.lerenMinuten} min", 26.sp, modifier = Modifier.weight(1f))
+            ZachteKnop("+", onClick = { wijzig { it.copy(lerenMinuten = InstellingenData.lerenStap(it.lerenMinuten, 1)) } },
+                modifier = Modifier.semantics { contentDescription = "5 minuten meer" })
+        }
+    }
+
     kiesTijd?.let { v ->
         TijdKiezer(v.titel, v.begin, onKies = { v.klaar(it); kiesTijd = null }, onSluit = { kiesTijd = null })
     }
 }
+
+@Composable
+private fun WeekdoelKaart(ins: InstellingenData, wijzig: ((InstellingenData) -> InstellingenData) -> Unit) {
+    Kaart("🎯 Weekdoel") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ZachteKnop("−", onClick = { wijzig { it.copy(weekdoel = InstellingenData.weekdoelStap(it.weekdoel, -1)) } },
+                modifier = Modifier.semantics { contentDescription = "Uur minder" })
+            Tekst("${ins.weekdoel.toInt()} uur", 26.sp, modifier = Modifier.weight(1f))
+            ZachteKnop("+", onClick = { wijzig { it.copy(weekdoel = InstellingenData.weekdoelStap(it.weekdoel, 1)) } },
+                modifier = Modifier.semantics { contentDescription = "Uur meer" })
+        }
+    }
+}
+
+/** Vakantie-stand (gekozen door Odelia, dec 2026): tot en met een datum geen klok-seintjes en geen urenmail-seintje. */
+@Composable
+private fun VakantieKaart(ins: InstellingenData, vandaag: LocalDate, wijzig: ((InstellingenData) -> InstellingenData) -> Unit) {
+    var kiesDatum by remember { mutableStateOf(false) }
+    val tot = ins.vakantieTot?.takeIf { !it.isBefore(vandaag) }
+    Kaart(
+        "🌴 Vakantie",
+        if (tot != null) "Geen seintjes om in of uit te klokken, en geen urenmail-seintje."
+        else "Ga je op vakantie? Kies tot wanneer. Dan krijg je geen seintjes om in of uit te klokken.",
+    ) {
+        if (tot != null) {
+            Tekst("🌴 Vakantie tot en met ${datumTekst(tot)}", 18.sp, kleur = Kleur.Koraal)
+            ZachteKnop("📅 Andere datum", onClick = { kiesDatum = true }, modifier = Modifier.fillMaxWidth())
+            ZachteKnop("🏢 Ik werk weer", onClick = { wijzig { it.copy(vakantieTot = null) } }, modifier = Modifier.fillMaxWidth())
+        } else {
+            GroteKnop("Ik ga op vakantie", onClick = { kiesDatum = true })
+        }
+    }
+    if (kiesDatum) {
+        DatumKiezer(
+            begin = tot ?: vandaag.plusDays(7),
+            onKies = { d ->
+                kiesDatum = false
+                wijzig { it.copy(vakantieTot = if (d.isBefore(vandaag)) null else d) }
+            },
+            onSluit = { kiesDatum = false },
+        )
+    }
+}
+
+private val maanden = listOf("jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec")
+private val dagen = listOf("ma", "di", "wo", "do", "vr", "za", "zo")
+
+/** "vr 18 dec" */
+private fun datumTekst(d: LocalDate): String = "${dagen[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${maanden[d.monthValue - 1]}"
 
 private class TijdVraag(val titel: String, val begin: LocalTime, val klaar: (LocalTime) -> Unit)
 
