@@ -74,6 +74,26 @@ object Uren {
 
     fun maandagVan(datum: LocalDate): LocalDate = datum.minusDays((datum.dayOfWeek.value - DayOfWeek.MONDAY.value).toLong())
 
+    /**
+     * Hoe laat heb je op [datum] [uren] uur gewerkt? Netto: de vaste pauze telt mee als tijd
+     * die je er nog bij moet werken (7:30 in = 8 uur om 16:15).
+     * Bezig: de tijd waarop het vol is (kan al voorbij zijn). Uitgeklokt en niet gehaald: `null`.
+     */
+    fun tijdVoorUren(perioden: List<Periode>, datum: LocalDate, nu: LocalDateTime, uren: Float = 8f): LocalDateTime? {
+        var nodig = (uren * 60).toLong() + PAUZE_MINUTEN
+        val dagBegin = datum.atStartOfDay()
+        for (p in perioden.filter { it.begin.toLocalDate() == datum }.sortedBy { it.begin }) {
+            val van = maxOf(p.begin, dagBegin)
+            if (p.eind == null) {
+                return if (datum == nu.toLocalDate()) van.plusMinutes(nodig) else null
+            }
+            val lang = Duration.between(van, p.eind).toMinutes().coerceAtLeast(0)
+            if (lang >= nodig) return van.plusMinutes(nodig)
+            nodig -= lang
+        }
+        return null
+    }
+
     /** Een open periode van een eerdere dag: vergeten uit te klokken. */
     fun vergeten(perioden: List<Periode>, nu: LocalDateTime): Periode? =
         perioden.filter { it.eind == null && it.begin.toLocalDate().isBefore(nu.toLocalDate()) }.maxByOrNull { it.begin }

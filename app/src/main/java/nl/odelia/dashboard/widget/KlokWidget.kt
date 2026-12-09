@@ -97,6 +97,9 @@ class KlokWidget : GlanceAppWidget() {
                 klok.sinds?.let {
                     Text("sinds ${alsKlok(it)}", style = TextStyle(color = donker, fontSize = 12.sp, textAlign = TextAlign.Center))
                 }
+                klok.achtUurOm?.let {
+                    Text("8 uur om ${alsKlok(it)}", style = TextStyle(color = donker, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+                }
             }
 
             Spacer(GlanceModifier.width(8.dp))
