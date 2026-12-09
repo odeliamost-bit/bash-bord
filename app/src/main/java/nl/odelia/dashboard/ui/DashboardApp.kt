@@ -91,7 +91,8 @@ sealed interface Scherm {
     data class Mail(val begin: MailBegin = MailBegin()) : Scherm
     data class Advies(val begin: AdviesBegin = AdviesBegin()) : Scherm
     data class Recepten(val gekozen: String? = null) : Scherm
-    data object Instellingen : Scherm
+    /** [tab] = welk tabje eerst open staat (0 = Uiterlijk). */
+    data class Instellingen(val tab: Int = 0) : Scherm
     data class Later(val plek: Plek) : Scherm
     data class GroepTegels(val groep: Groep) : Scherm
     data object LerenTegels : Scherm
@@ -149,7 +150,7 @@ fun DashboardApp(
             Plek.Geld -> { ga(Scherm.Thuis); ga(Scherm.Geld()) }
             Plek.Beleggen -> { ga(Scherm.Thuis); ga(Scherm.Beleggen) }
             Plek.Recepten -> { ga(Scherm.Thuis); ga(Scherm.Recepten()) }
-            Plek.Instellingen -> { ga(Scherm.Thuis); ga(Scherm.Instellingen) }
+            Plek.Instellingen -> { ga(Scherm.Thuis); ga(Scherm.Instellingen()) }
             else -> { ga(Scherm.Thuis); ga(Scherm.Later(plek)) }
         }
     }
@@ -219,7 +220,7 @@ fun DashboardApp(
         is Scherm.Advies -> Plek.Advies
         is Scherm.Vertalen -> Plek.Vertalen
         is Scherm.Recepten -> Plek.Recepten
-        Scherm.Instellingen -> Plek.Instellingen
+        is Scherm.Instellingen -> Plek.Instellingen
         is Scherm.Later -> scherm.plek
         is Scherm.GroepTegels -> scherm.groep.plekken.first()
         Scherm.LerenTegels, Scherm.Toetsen, is Scherm.Simulator -> Plek.Leren
@@ -283,7 +284,7 @@ fun DashboardApp(
                 is Scherm.Mail -> MailScherm(staat, acties, onTerug = ::terug, onMelding = ::toon, modifier = inhoud, begin = scherm.begin)
                 is Scherm.Advies -> AdviesScherm(staat, acties, onTerug = ::terug, onMelding = ::toon, modifier = inhoud, begin = scherm.begin)
                 is Scherm.Recepten -> ReceptenScherm(staat, acties, onTerug = ::terug, onMelding = ::toon, modifier = inhoud, begin = scherm.gekozen)
-                Scherm.Instellingen -> InstellingenScherm(staat, acties, onTerug = ::terug, onMelding = ::toon, modifier = inhoud)
+                is Scherm.Instellingen -> InstellingenScherm(staat, acties, onTerug = ::terug, onMelding = ::toon, modifier = inhoud, begin = scherm.tab)
                 is Scherm.Later -> KomtLaterScherm(scherm.plek, onTerug = ::terug, modifier = inhoud)
                 Scherm.LerenTegels -> LerenTegelsScherm(
                     onTerug = ::terug,
