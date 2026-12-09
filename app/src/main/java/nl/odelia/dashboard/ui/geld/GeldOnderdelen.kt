@@ -72,7 +72,10 @@ internal val verdeelKleuren = listOf(0xFF8E9CF0, 0xFFF6CF5A, 0xFFF49A8E, 0xFFF7A
 internal val alleCategorieen = (Geld.uitgaven + Geld.inkomen + Geld.sparen).associateBy { it.id }
 
 internal fun categorie(id: String): Categorie =
-    alleCategorieen[id] ?: Categorie(id, if (id == "verdeel") "Verdeeld" else id, "🔁", 0xFFD9CFC6)
+    alleCategorieen[id] ?: Categorie(id, when (id) { "verdeel" -> "Verdeeld"; OVERBOEKEN -> "Overgeboekt"; else -> id }, "🔁", 0xFFD9CFC6)
+
+/** Categorie van een gewone overboeking tussen twee potjes. */
+internal const val OVERBOEKEN = "over"
 
 /** "€ 4.251,72" zonder het €-teken (dat staat er in het ontwerp los voor). */
 internal fun zonderEuro(cent: Long) = Geld.bedrag(cent).replace("€ ", "")
@@ -236,6 +239,7 @@ internal fun BedragVeld(
     maat: TextUnit = 42.sp,
     streep: Color = Rand,
     breed: Dp = 180.dp,
+    rekenen: Boolean = true,
     rechts: @Composable () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
@@ -262,6 +266,8 @@ internal fun BedragVeld(
             },
         )
         rechts()
+        // 🧮 rekenmachientje: de uitkomst gaat meteen in dit vakje
+        if (rekenen) RekenKnop(tekst, onWijzig)
     }
 }
 
