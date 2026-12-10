@@ -12,7 +12,6 @@ class InstellingenDataTest {
             groteTekst = true,
             inklokken = LocalTime.of(7, 30),
             weekdoel = 32f,
-            ochtendMelding = false,
             tegels = listOf(TegelSoort.Leren, TegelSoort.Wensen),
             verborgenMenu = setOf("Zeilweer"),
         )

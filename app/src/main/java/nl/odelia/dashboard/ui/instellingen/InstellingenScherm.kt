@@ -140,7 +140,6 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
             TijdRegel("Inklokken om", ins.inklokken) { kiesTijd = TijdVraag("Inklokken om", ins.inklokken) { t -> wijzig { it.copy(inklokken = t) } } }
             TijdRegel("Uitklokken om", ins.uitklokken) { kiesTijd = TijdVraag("Uitklokken om", ins.uitklokken) { t -> wijzig { it.copy(uitklokken = t) } } }
         }
-        AanUit("Ochtendmelding", "20 min na inklokken: wat staat er vandaag", ins.ochtendMelding) { wijzig { it.copy(ochtendMelding = !it.ochtendMelding) } }
         AanUit("Urenmail-seintje", "Vrijdag na uitklokken", ins.urenmailSeintje) { wijzig { it.copy(urenmailSeintje = !it.urenmailSeintje) } }
         AanUit("Seintje voor afspraken", "De dag ervoor", ins.deadlineSeintje) { wijzig { it.copy(deadlineSeintje = !it.deadlineSeintje) } }
         if (ins.deadlineSeintje) {
