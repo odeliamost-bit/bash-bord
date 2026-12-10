@@ -160,6 +160,15 @@ private fun KlokKaart(klok: KlokStaat, onWissel: () -> Unit) {
                         kleur = k.tekst,
                     )
                     Tekst("(de 45 min pauze is er al af)", 13.sp, Modifier.padding(start = 6.dp), dikte = FontWeight.Bold, kleur = Color(0xFF3D5E4A))
+                    klok.achtUurOm?.let { om ->
+                        Tekst(
+                            if (klok.achtUurGehaald) "🎉 8 uur gewerkt om ${alsKlok(om)}" else "🎯 8 uur gewerkt om ${alsKlok(om)}",
+                            15.sp,
+                            Modifier.padding(start = 6.dp, top = 6.dp),
+                            dikte = FontWeight.ExtraBold,
+                            kleur = k.tekstDiep,
+                        )
+                    }
                 }
             }
         }

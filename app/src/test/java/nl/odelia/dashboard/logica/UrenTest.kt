@@ -89,4 +89,32 @@ class UrenTest {
         assertEquals("0", alsBreuk(0f))
         assertEquals("7:05", alsKlok(LocalTime.of(7, 5)))
     }
+
+    @Test
+    fun achtUur_inOmHalfAcht_isKwartOverVier() {
+        val p = listOf(Periode(op(vrijdag, 7, 30), null))
+        val om = Uren.tijdVoorUren(p, vrijdag, op(vrijdag, 10, 0))
+        assertEquals(op(vrijdag, 16, 15), om)
+        val klok = KlokStaat.maak(p, emptyMap(), op(vrijdag, 10, 0))
+        assertEquals(LocalTime.of(16, 15), klok.achtUurOm)
+        assertEquals(false, klok.achtUurGehaald)
+        assertEquals(true, KlokStaat.maak(p, emptyMap(), op(vrijdag, 16, 20)).achtUurGehaald)
+    }
+
+    @Test
+    fun achtUur_naTweeKeerKlokken_telAllesOp() {
+        // 7:30–12:00 = 4½ uur, dan weer in om 12:30: nog 4¼ uur (8 uur + 45 min pauze) → 16:45
+        val p = listOf(
+            Periode(op(vrijdag, 7, 30), op(vrijdag, 12, 0)),
+            Periode(op(vrijdag, 12, 30), null),
+        )
+        assertEquals(LocalTime.of(16, 45), KlokStaat.maak(p, emptyMap(), op(vrijdag, 13, 0)).achtUurOm)
+    }
+
+    @Test
+    fun achtUur_uitgeklokt_geenTijd() {
+        val p = listOf(Periode(op(vrijdag, 7, 30), op(vrijdag, 15, 45)))
+        assertNull(Uren.tijdVoorUren(p, vrijdag, op(vrijdag, 16, 0)))
+        assertNull(KlokStaat.maak(p, emptyMap(), op(vrijdag, 16, 0)).achtUurOm)
+    }
 }

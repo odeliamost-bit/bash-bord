@@ -32,7 +32,12 @@ data class KlokStaat(
     val weekdoel: Float,
     /** Begin van een periode van een eerdere dag die nog open staat. */
     val vergeten: LocalDateTime?,
+    /** Hoe laat je vandaag 8 uur gewerkt hebt (pauze er al af). Alleen als je ingeklokt bent. */
+    val achtUurOm: LocalTime? = null,
 ) {
+    /** De 8 uur zit er al op. */
+    val achtUurGehaald: Boolean get() = achtUurOm != null && !nu.toLocalTime().isBefore(achtUurOm)
+
     companion object {
         fun maak(
             perioden: List<Periode>,
@@ -51,6 +56,8 @@ data class KlokStaat(
                 weekUren = Uren.weekTotaal(perioden, soorten, vandaag, nu),
                 weekdoel = weekdoel,
                 vergeten = Uren.vergeten(perioden, nu)?.begin,
+                achtUurOm = if (loopt == null) null else
+                    Uren.tijdVoorUren(perioden, vandaag, nu)?.takeIf { it.toLocalDate() == vandaag }?.toLocalTime(),
             )
         }
 
