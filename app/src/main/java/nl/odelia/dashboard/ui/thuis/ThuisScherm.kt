@@ -20,6 +20,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,8 +70,9 @@ fun ThuisScherm(
     val nu = staat.nu
     val groet = groet(nu)
     val onder = onderregel(nu)
-    val overzicht = Overzicht.van(staat.onthoud, nu.toLocalDate())
-    val nuBelangrijk = overzicht.vandaag.size + overzicht.teLaat.size
+    // Eigen plantje: opnieuw laden als ze er net een koos.
+    var plantjeVersie by remember { mutableIntStateOf(0) }
+    val plantje = remember(plantjeVersie) { acties.laadPlantje() }
 
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -77,65 +82,28 @@ fun ThuisScherm(
                 .padding(start = 8.dp, end = 16.dp, top = 24.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Bovenbalk(datumTekst(nu), nuBelangrijk, onBel = { onPlek(Plek.Onthoud) })
-            WelkomKaart(groet, onder, onVoorlezen = { onVoorlezen("$groet, Odelia! $onder.") })
+            Bovenbalk(datumTekst(nu))
+            WelkomKaart(groet, onder, plantje, onKiesPlantje = {
+                val kan = acties.kiesFoto { pad -> if (pad != null) acties.zetPlantje(pad) { plantjeVersie++ } }
+                if (!kan) onMelding("Foto kiezen lukte niet.")
+            })
             Tabjes(tab, onTab)
             when (tab) {
                 Tab.Vandaag -> VandaagTab(staat, acties, onGaNaar)
                 Tab.Werk -> WerkTab(staat, acties, onGaNaar)
                 Tab.Onthoud -> OnthoudTab(staat, acties, onGaNaar)
             }
-            SnelNaar(staat.instellingen.tegels, onGaNaar, onPlek, onLink = { if (!acties.openLink(it)) onMelding("Chrome openen lukte niet.") })
+            if (staat.instellingen.tegels.isNotEmpty()) SnelNaar(staat.instellingen.tegels, onGaNaar, onPlek, onLink = { if (!acties.openLink(it)) onMelding("Chrome openen lukte niet.") })
         }
     }
 }
 
+/** Bovenaan: "Dashboard" en de datum. Rondje en belletje zijn weg (Thuis rustiger, dec 2026). */
 @Composable
-private fun Bovenbalk(datum: String, aantal: Int, onBel: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            Modifier
-                .size(56.dp)
-                .shadow(8.dp, CircleShape, ambientColor = Color(0xFF6E9C79), spotColor = Color(0xFF6E9C79))
-                .background(hoekVerloop(Color(0xFFCFE3D2), Color(0xFF9EC4A6)), CircleShape)
-                .glans(CircleShape, licht = 0.6f, donker = 0.08f)
-                .border(3.dp, Kleur.Kaart, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icoon(Icoontjes.persoon, 30.dp)
-        }
-        Column(Modifier.weight(1f)) {
-            Tekst("Dashboard", 26.sp, regel = 29.sp)
-            Tekst(datum, 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktZacht)
-        }
-        Box {
-            Box(
-                Modifier
-                    .size(52.dp)
-                    .shadow(8.dp, CircleShape, ambientColor = Kleur.KaartSchaduw, spotColor = Kleur.KaartSchaduw)
-                    .clip(CircleShape)
-                    .background(Kleur.Kaart)
-                    .glans(CircleShape, licht = 0.9f, donker = 0f, boven = 2.dp)
-                    .border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape)
-                    .clickable(onClick = onBel)
-                    .semantics { contentDescription = if (aantal > 0) "Onthoud, $aantal voor vandaag" else "Onthoud" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icoon(Icoontjes.bel, 26.dp)
-            }
-            if (aantal > 0) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 2.dp, y = (-2).dp)
-                        .size(22.dp)
-                        .background(hoekVerloop(Color(0xFFF09A84), Kleur.Koraal), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Tekst(if (aantal > 9) "9+" else "$aantal", 13.sp, kleur = Color.White, regel = 13.sp)
-                }
-            }
-        }
+private fun Bovenbalk(datum: String) {
+    Column(Modifier.padding(start = 8.dp)) {
+        Tekst("Dashboard", 26.sp, regel = 29.sp)
+        Tekst(datum, 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktZacht)
     }
 }
 

@@ -6,6 +6,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +43,9 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import nl.odelia.dashboard.Acties
 import nl.odelia.dashboard.R
+import java.time.LocalDateTime
+import kotlinx.coroutines.flow.combine
+import nl.odelia.dashboard.data.Bestanden
 import nl.odelia.dashboard.data.Opslag
 import nl.odelia.dashboard.logica.KlokStaat
 import nl.odelia.dashboard.logica.alsBreuk
@@ -52,9 +58,20 @@ import nl.odelia.dashboard.logica.alsKlok
  */
 class KlokWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val klok = Opslag.van(context).klokNu()
-        val ring = ringPlaatje(klok.weekUren / klok.weekdoel)
-        provideContent { Inhoud(klok, ring) }
+        val opslag = Opslag.van(context)
+        val weekdoel = Bestanden.instellingen(context).nu().weekdoel
+        val begin = opslag.klokNu()
+        // Glance roept provideGlance maar één keer aan zolang de widget "wakker" is (na een tik ca. 45 s).
+        // Daarom volgen we de database hier live; anders bleef de knop na een tik op de oude stand staan
+        // (gemeld door Odelia, 8 dec 2026: "ik kan niet meer aan of uit").
+        val stroom = combine(opslag.perioden(), opslag.dagSoorten()) { perioden, soorten ->
+            KlokStaat.maak(perioden, soorten, LocalDateTime.now(), weekdoel)
+        }
+        provideContent {
+            val klok by stroom.collectAsState(begin)
+            val ring = remember(klok.weekUren, klok.weekdoel) { ringPlaatje(klok.weekUren / klok.weekdoel) }
+            Inhoud(klok, ring)
+        }
     }
 
     @Composable

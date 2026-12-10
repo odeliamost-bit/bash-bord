@@ -12,7 +12,6 @@ class InstellingenDataTest {
             groteTekst = true,
             inklokken = LocalTime.of(7, 30),
             weekdoel = 32f,
-            ochtendMelding = false,
             tegels = listOf(TegelSoort.Leren, TegelSoort.Wensen),
             verborgenMenu = setOf("Zeilweer"),
         )
@@ -51,5 +50,18 @@ class InstellingenGedeeldTest {
         org.junit.Assert.assertEquals(setOf("Cyclus"), opTablet.verborgenMenu)
         org.junit.Assert.assertEquals(false, opTablet.groteTekst)
         org.junit.Assert.assertEquals(tablet.tegels, opTablet.tegels)
+    }
+
+    @Test
+    fun oudeTegelsGaanEenKeerUit() {
+        // Thuis rustiger: een bestand van versie 1 had alle tegels aan; die gaan uit.
+        val oud = """{"versie":1,"tegels":["Advies","Mail","Leren"],"weekdoel":30}"""
+        val d = InstellingenJson.lees(oud)
+        assertEquals(emptyList<TegelSoort>(), d.tegels)
+        assertEquals(30f, d.weekdoel)
+        // Daarna zelf aangezet blijft aan.
+        val weer = InstellingenJson.lees(InstellingenJson.schrijf(d.wisselTegel(TegelSoort.Boeken)))
+        assertEquals(listOf(TegelSoort.Boeken), weer.tegels)
+        assertEquals(emptyList<TegelSoort>(), InstellingenData().tegels)
     }
 }

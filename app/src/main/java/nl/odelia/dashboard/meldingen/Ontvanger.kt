@@ -14,9 +14,6 @@ import nl.odelia.dashboard.data.Opslag
 import nl.odelia.dashboard.logica.Cyclus
 import nl.odelia.dashboard.logica.DagSoort
 import nl.odelia.dashboard.logica.Instellingen
-import nl.odelia.dashboard.logica.Vangnet
-import nl.odelia.dashboard.logica.alsKlok
-import nl.odelia.dashboard.logica.ochtendTekst
 
 /** Hier komen de wekkers van [Planner] en de knoppen in meldingen binnen. */
 class Ontvanger : BroadcastReceiver() {
@@ -37,8 +34,6 @@ class Ontvanger : BroadcastReceiver() {
         val klok = opslag.klokNu()
         when (intent.action) {
             Planner.HERINNER_IN -> {
-                // Gisteren (of eerder) vergeten uit te klokken en het vangnet gemist: nu alsnog.
-                if (klok.vergeten != null) klokZelfUit(context)
                 if (Instellingen.isWerkdag(LocalDate.now()) && !klok.isIn && klok.vandaag.soort == DagSoort.Leeg) {
                     Meldingen.toon(
                         context, Meldingen.ID_KLOK, Meldingen.KANAAL_KLOK,
@@ -52,12 +47,10 @@ class Ontvanger : BroadcastReceiver() {
                 if (klok.isIn) {
                     Meldingen.toon(
                         context, Meldingen.ID_KLOK, Meldingen.KANAAL_UITKLOK,
-                        "Je staat nog ingeklokt", "Klaar met werken? Tik op Uitklokken. Om ${alsKlok(Vangnet.OM)} doe ik het zelf.",
+                        "Je staat nog ingeklokt", "Klaar met werken? Tik op Uitklokken.",
                         knop = "Uitklokken" to knop(context, UITKLOKKEN),
                     )
                 }
-
-            Planner.VANGNET -> if (klok.isIn) klokZelfUit(context)
 
             // Poort-check: buiten de poort en nog ingeklokt? Zoempje.
             Planner.POORT -> if (klok.isIn) {
@@ -100,12 +93,6 @@ class Ontvanger : BroadcastReceiver() {
                 Meldingen.weg(context, Meldingen.ID_KLOK)
             }
 
-            Planner.OCHTEND -> Meldingen.toon(
-                context, Meldingen.ID_OCHTEND, Meldingen.KANAAL_OCHTEND,
-                "Goedemorgen! Dit staat er", ochtendTekst(opslag.onthoudNu(), LocalDate.now()),
-                scherm = "onthoud",
-            )
-
             Planner.URENMAIL -> Meldingen.toon(
                 context, Meldingen.ID_URENMAIL, Meldingen.KANAAL_URENMAIL,
                 "Urenmail voor Kim staat klaar", "Tik om de mail te bekijken en in Gmail te zetten.",
@@ -135,21 +122,6 @@ class Ontvanger : BroadcastReceiver() {
                 )
             }
         }
-    }
-
-    /** Vangnet: klok uit op de gewone eindtijd en vraag of dat klopt. Aanpassen kan bij Werk. */
-    private suspend fun klokZelfUit(context: Context) {
-        val herinnering = Bestanden.instellingen(context).nu().uitklokken
-        val eind = Opslag.van(context).sluitOpen { Vangnet.geschatEind(it, herinnering) } ?: return
-        Acties.naWijziging(context)
-        Meldingen.weg(context, Meldingen.ID_KLOK)
-        Meldingen.toon(
-            context, Meldingen.ID_VANGNET, Meldingen.KANAAL_KLOK,
-            "Ik heb je uitgeklokt op ${alsKlok(eind.toLocalTime())}",
-            "Klopt dat? Tik op Klopt. Was het anders? Tik hier en pas de dag aan bij Werk.",
-            scherm = "werk",
-            knop = "Klopt" to knop(context, KLOPT),
-        )
     }
 
     private fun knop(context: Context, actie: String): PendingIntent = PendingIntent.getBroadcast(

@@ -60,12 +60,11 @@ import nl.odelia.dashboard.ui.onderdelen.voet
 import nl.odelia.dashboard.ui.theme.Pastel
 import nl.odelia.dashboard.ui.theme.Pastels
 
-/** Tabje "Vandaag": grote in/uit-knop en vier tegels. */
+/** Tabje "Vandaag": grote in/uit-knop, Nu doen en de weekstreep. Rustig: geen tegels meer (dec 2026). */
 @Composable
 fun VandaagTab(staat: AppStaat, acties: AppActies, onGaNaar: (Scherm) -> Unit) {
     val klok = staat.klok
     val overzicht = Overzicht.van(staat.onthoud, klok.nu.toLocalDate())
-    val open = staat.onthoud.count { !it.klaar }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         klok.vergeten?.let { begin -> VergetenKaart(begin, onEind = acties::sluitVergeten) }
         KlokKaart(klok, acties::wisselKlok)
@@ -81,45 +80,7 @@ fun VandaagTab(staat: AppStaat, acties: AppActies, onGaNaar: (Scherm) -> Unit) {
         WeekstreepKaart(klok)
         MaandAfsluitingKaart(staat.geld, klok.nu.toLocalDate(), acties::wijzigGeld)
         if (klok.nu.hour < 12) NieuwsKaart(acties)
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                StatTegel(
-                    Pastels.Salie, Icoontjes.klok, "Vandaag", "${alsBreuk(klok.vandaag.uren)} u",
-                    when {
-                        klok.isIn -> "nog bezig"
-                        klok.vandaag.eind != null -> "klaar"
-                        klok.vandaag.soort == DagSoort.Vrij -> "vrij"
-                        klok.vandaag.soort == DagSoort.Ziek -> "ziek"
-                        else -> "nog niet begonnen"
-                    },
-                    Modifier.weight(1f),
-                )
-                StatTegel(
-                    Pastels.Geel, Icoontjes.kalender, "Deze week", "${alsBreuk(klok.weekUren)} u",
-                    "van ${alsBreuk(klok.weekdoel)} uur", Modifier.weight(1f),
-                )
-            }
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                StatTegel(
-                    Pastels.Koraal, Icoontjes.bladwijzer, "Onthoud", "$open",
-                    "${overzicht.vandaag.size} vandaag", Modifier.weight(1f),
-                    onClick = { onGaNaar(Scherm.Lijst()) },
-                )
-                StatTegel(
-                    Pastels.Blauw, Icoontjes.mail, "Mail Kim", "vr", mailMoment(klok), Modifier.weight(1f),
-                    onClick = { onGaNaar(Scherm.Urenmail) },
-                )
-            }
-        }
     }
-}
-
-/** Wanneer staat de urenmail klaar? */
-private fun mailMoment(klok: KlokStaat): String {
-    if (klok.nu.dayOfWeek != DayOfWeek.FRIDAY) return "op vrijdag"
-    val eind = klok.vandaag.eind ?: return if (klok.isIn) "na uitklokken" else "op vrijdag"
-    val klaar = eind.plusMinutes(Instellingen.URENMAIL_NA_MINUTEN)
-    return if (klok.nu.toLocalTime().isBefore(klaar)) "klaar om ${alsKlok(klaar)}" else "staat klaar"
 }
 
 /** Kleuren van de klok-kaart: groen = aan het werk, roze = niet aan het werk. */
@@ -266,32 +227,5 @@ private fun VergetenKaart(begin: LocalDateTime, onEind: (LocalDateTime) -> Unit)
             onKies = { tijd -> kiezen = false; onEind(begin.toLocalDate().atTime(tijd)) },
             onSluit = { kiezen = false },
         )
-    }
-}
-
-@Composable
-private fun StatTegel(
-    p: Pastel,
-    icoon: List<Vorm>,
-    label: String,
-    groot: String,
-    klein: String,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-) {
-    val vorm = RoundedCornerShape(26.dp)
-    Column(
-        modifier
-            .fillMaxHeight()
-            .klei(p.kaart, vorm, p.donker, hoogte = 10.dp)
-            .clip(vorm)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        IcoonBlok(p.licht, p.donker, icoon, Modifier.padding(bottom = 4.dp))
-        Tekst(label, 15.sp, dikte = FontWeight.ExtraBold, kleur = p.label)
-        Tekst(groot, 32.sp, kleur = p.groot, regel = 34.sp)
-        Tekst(klein, 14.sp, dikte = FontWeight.ExtraBold, kleur = p.klein)
     }
 }

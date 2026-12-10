@@ -83,6 +83,7 @@ fun InstellingenScherm(
                     PoortKaart(acties)
                     LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)
+                    PlantjeKaart(acties, onMelding)
                     InstellingenTab(staat.instellingen, acties::wijzigInstellingen)
                 }
                 InstTab.Backup -> BackupTab(acties, onMelding)
@@ -139,7 +140,6 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
             TijdRegel("Inklokken om", ins.inklokken) { kiesTijd = TijdVraag("Inklokken om", ins.inklokken) { t -> wijzig { it.copy(inklokken = t) } } }
             TijdRegel("Uitklokken om", ins.uitklokken) { kiesTijd = TijdVraag("Uitklokken om", ins.uitklokken) { t -> wijzig { it.copy(uitklokken = t) } } }
         }
-        AanUit("Ochtendmelding", "20 min na inklokken: wat staat er vandaag", ins.ochtendMelding) { wijzig { it.copy(ochtendMelding = !it.ochtendMelding) } }
         AanUit("Urenmail-seintje", "Vrijdag na uitklokken", ins.urenmailSeintje) { wijzig { it.copy(urenmailSeintje = !it.urenmailSeintje) } }
         AanUit("Seintje voor afspraken", "De dag ervoor", ins.deadlineSeintje) { wijzig { it.copy(deadlineSeintje = !it.deadlineSeintje) } }
         if (ins.deadlineSeintje) {
@@ -158,7 +158,7 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
     }
 
     Kaart("🧩 Tegels op Thuis") {
-        Tekst("Aan/uit, en ⬆️⬇️ voor de volgorde. Alleen op dit apparaat.", 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktGrijs)
+        Tekst("Staan eerst allemaal uit, voor een rustig Thuis. Aan/uit, en ⬆️⬇️ voor de volgorde. Alleen op dit apparaat.", 16.sp, dikte = FontWeight.Bold, kleur = Kleur.InktGrijs)
         val zichtbaar = ins.tegels
         val verborgen = TegelSoort.entries.filterNot { it in zichtbaar }
         (zichtbaar + verborgen).forEach { t ->
@@ -263,6 +263,24 @@ private fun Pijl(teken: String, uitleg: String, kan: Boolean, onClick: () -> Uni
 }
 
 // ---------- Back-up ----------
+
+/** Eigen plantje op de welkomkaart (Thuis): foto kiezen of weghalen. Alleen op dit apparaat. */
+@Composable
+private fun PlantjeKaart(acties: AppActies, onMelding: (String) -> Unit) {
+    var heeft by remember { mutableStateOf(acties.laadPlantje() != null) }
+    Kaart(
+        "🪴 Plantje op Thuis",
+        "Kies een foto van je telefoon. Het mooist is een plaatje zonder achtergrond (.png). Hij blijft op dit apparaat.",
+    ) {
+        GroteKnop(if (heeft) "Ander plantje kiezen" else "Plantje kiezen", onClick = {
+            val kan = acties.kiesFoto { pad ->
+                if (pad != null) acties.zetPlantje(pad) { heeft = true; onMelding("Plantje staat op Thuis 🪴") }
+            }
+            if (!kan) onMelding("Foto kiezen lukt hier niet.")
+        })
+        if (heeft) ZachteKnop("Plantje weghalen", onClick = { acties.zetPlantje(null) { heeft = false } })
+    }
+}
 
 @Composable
 private fun BackupTab(acties: AppActies, onMelding: (String) -> Unit) {
