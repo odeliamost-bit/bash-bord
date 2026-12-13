@@ -1,5 +1,6 @@
 // Thuis: groet, zoeken in alles, en per onderdeel een kaart (Onthoud, Geld, Leren).
 import { icoon } from '../iconen.js';
+import { lokaal, meisjeImg } from '../lokaal.js';
 import { e, vandaag, groet, DAGEN, MAANDEN, wanneerTekst, euro, ring, dagenTussen } from '../ui.js';
 import { onthoudLijst, indeling, titel, totaal, perCategorie, isKlaar, zoekOnthoud } from '../logica.js';
 
@@ -30,7 +31,7 @@ async function toon(hoofd, ctx) {
 
   hoofd.innerHTML = `
   <div class="boven">
-    <div class="welkom"><img src="meisje.png" alt=""><div class="t">${DAGEN[nu.getDay()]} ${nu.getDate()} ${MAANDEN[nu.getMonth()]}<b>${groet(nu)}, Odelia!</b></div></div>
+    <div class="welkom${lokaal.meisje() ? ' eigen' : ''}">${meisjeImg()}<div class="t">${DAGEN[nu.getDay()]} ${nu.getDate()} ${MAANDEN[nu.getMonth()]}<b>${groet(nu)}, Odelia!</b></div></div>
     <div class="zijvak">
       <form class="zoekbalk" data-zoek><input type="search" placeholder="Zoek in alles…" aria-label="Zoek in alles"></form>
       <div class="sync${ctx.syncFout() ? ' fout' : ''}"><span data-synctekst>${e(ctx.syncTekst())}</span><button class="rond" data-ververs title="Nu ophalen" aria-label="Nu ophalen">🔄</button></div>

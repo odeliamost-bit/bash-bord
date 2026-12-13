@@ -34,6 +34,9 @@ tasks.register<JavaExec>("teken") {
     mainClass.set("voorproef.TekenKt")
     classpath = sourceSets.main.get().runtimeClasspath
     systemProperty("res", app.resolve("res").absolutePath)
+    // Eigen meisje/plantje staan niet in de code: geef een pad mee met -Pmeisje=… en -Pplantje=…
+    systemProperty("meisje", findProperty("meisje")?.toString() ?: "")
+    systemProperty("plantje", findProperty("plantje")?.toString() ?: "")
     args(listOfNotNull(
         findProperty("uit")?.toString() ?: layout.buildDirectory.dir("plaatjes").get().asFile.absolutePath,
         findProperty("alleen")?.toString(), // bv. -Palleen=3 voor alleen de Geld-plaatjes

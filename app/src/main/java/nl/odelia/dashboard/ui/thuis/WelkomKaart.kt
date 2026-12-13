@@ -56,16 +56,37 @@ import nl.odelia.dashboard.ui.theme.Kleur
  * niet in de (openbare) code. Nog geen foto? Dan een rond knopje om er een te kiezen.
  * Maten komen uit het ontwerp (kaart 354 breed, 168 hoog). Is de kaart smaller,
  * dan wordt het meisje iets kleiner en valt links een stukje haar weg.
+ *
+ * [eigenMeisje]: uitgeknipt meisje dat ze zelf koos (dec 2026, "B: kleiner"): ze zit helemaal
+ * op de kaart, links onderaan, hoofd net boven de rand. De kaart blijft even hoog.
+ * Zoals het plantje staat dit plaatje alleen op het apparaat, niet in de openbare code.
  */
 @Composable
-fun WelkomKaart(groet: String, onderregel: String, plantje: ImageBitmap?, onKiesPlantje: () -> Unit) {
+fun WelkomKaart(
+    groet: String,
+    onderregel: String,
+    plantje: ImageBitmap?,
+    eigenMeisje: ImageBitmap?,
+    onKiesPlantje: () -> Unit,
+) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val breed = maxWidth
         val s = (breed / 354.dp).coerceIn(0.92f, 1f)
         val kaartHoogte = 168.dp
         val meisjeHoogte = max(196.dp * s, 188.dp)
         val meisjeBreedte = meisjeHoogte * (541f / 560f)
-        val tekstStart = min(194.dp * s, breed - 148.dp)
+        // Eigen meisje: zo hoog als het oude, breedte volgt uit het plaatje (zit helemaal op de kaart).
+        // Smalle kaart? Dan wordt ze kleiner, zodat de groet ernaast blijft passen.
+        val eigenLinks = 10.dp
+        val verhouding = eigenMeisje?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: 1f
+        val eigenBreedte = if (eigenMeisje == null) 0.dp else
+            min(min((meisjeHoogte - 6.dp) * verhouding, 170.dp), breed - 148.dp - eigenLinks - 12.dp).coerceAtLeast(40.dp)
+        val eigenHoogte = eigenBreedte / verhouding
+        val tekstStart = if (eigenMeisje != null) {
+            min(max(eigenLinks + eigenBreedte + 12.dp, 132.dp), breed - 148.dp)
+        } else {
+            min(194.dp * s, breed - 148.dp)
+        }
         val venster = min(meisjeBreedte + 4.dp, tekstStart)
         val kaartVorm = RoundedCornerShape(28.dp)
 
@@ -81,22 +102,51 @@ fun WelkomKaart(groet: String, onderregel: String, plantje: ImageBitmap?, onKies
                 Belletjes(Modifier.matchParentSize().clip(kaartVorm))
             }
 
-            // Meisje: links en onder netjes afgeknipt, boven mag ze uitsteken
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .width(venster)
-                    .height(meisjeHoogte)
-                    .clip(RoundedCornerShape(bottomStart = 26.dp)),
-            ) {
+            if (eigenMeisje != null) {
+                // Zacht schaduwtje onder haar, op de kaart
+                Canvas(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = eigenLinks, bottom = 2.dp)
+                        .size(eigenBreedte, 14.dp),
+                ) {
+                    drawOval(
+                        Brush.radialGradient(
+                            listOf(Color(0x59965032), Color(0x00965032)),
+                            center = Offset(size.width / 2, size.height / 2),
+                            radius = size.width * 0.5f,
+                        ),
+                        topLeft = Offset(size.width * 0.04f, 0f),
+                        size = Size(size.width * 0.92f, size.height),
+                    )
+                }
                 Image(
-                    painter = painterResource(R.drawable.meisje),
+                    bitmap = eigenMeisje,
                     contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .wrapContentWidth(Alignment.End, unbounded = true)
-                        .size(meisjeBreedte, meisjeHoogte),
+                        .align(Alignment.BottomStart)
+                        .padding(start = eigenLinks, bottom = 6.dp)
+                        .size(eigenBreedte, eigenHoogte),
                 )
+            } else {
+                // Oude meisje: links en onder netjes afgeknipt, boven mag ze uitsteken
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .width(venster)
+                        .height(meisjeHoogte)
+                        .clip(RoundedCornerShape(bottomStart = 26.dp)),
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.meisje),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier
+                            .wrapContentWidth(Alignment.End, unbounded = true)
+                            .size(meisjeBreedte, meisjeHoogte),
+                    )
+                }
             }
 
             // Plantje rechtsonder, staat op de onderrand van de kaart

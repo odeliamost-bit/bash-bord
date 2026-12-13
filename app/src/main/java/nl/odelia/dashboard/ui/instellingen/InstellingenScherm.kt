@@ -83,6 +83,7 @@ fun InstellingenScherm(
                     PoortKaart(acties)
                     LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)
+                    MeisjeKaart(acties, onMelding)
                     PlantjeKaart(acties, onMelding)
                     InstellingenTab(staat.instellingen, acties::wijzigInstellingen)
                 }
@@ -263,6 +264,24 @@ private fun Pijl(teken: String, uitleg: String, kan: Boolean, onClick: () -> Uni
 }
 
 // ---------- Back-up ----------
+
+/** Eigen meisje op de welkomkaart (Thuis): uitgeknipt plaatje kiezen of weghalen. Alleen op dit apparaat. */
+@Composable
+private fun MeisjeKaart(acties: AppActies, onMelding: (String) -> Unit) {
+    var heeft by remember { mutableStateOf(acties.laadMeisje() != null) }
+    Kaart(
+        "👧 Meisje op Thuis",
+        "Kies je uitgeknipte meisje (.png zonder achtergrond). Ze zit dan helemaal op de welkomkaart. Ze blijft op dit apparaat.",
+    ) {
+        GroteKnop(if (heeft) "Ander meisje kiezen" else "Meisje kiezen", onClick = {
+            val kan = acties.kiesFoto { pad ->
+                if (pad != null) acties.zetMeisje(pad) { heeft = true; onMelding("Meisje staat op Thuis 👧") }
+            }
+            if (!kan) onMelding("Foto kiezen lukt hier niet.")
+        })
+        if (heeft) ZachteKnop("Terug naar het oude meisje", onClick = { acties.zetMeisje(null) { heeft = false } })
+    }
+}
 
 /** Eigen plantje op de welkomkaart (Thuis): foto kiezen of weghalen. Alleen op dit apparaat. */
 @Composable
