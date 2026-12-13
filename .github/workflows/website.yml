@@ -74,7 +74,9 @@ jobs:
 
   online:
     needs: bouwen
-    if: github.event_name != 'pull_request'
+    # Alleen vanaf main: de omgeving github-pages laat geen andere tak online zetten
+    # (op een claude/-tak faalde deze stap altijd).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
