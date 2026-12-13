@@ -67,7 +67,7 @@ function uitleg(err) {
 }
 
 function los(html, bouw) {
-  app.innerHTML = `<div class="los"><div class="k"><img src="meisje.png" alt="">${html}</div></div>`;
+  app.innerHTML = `<div class="los"><div class="k">${meisjeImg()}${html}</div></div>`;
   bouw?.(app.querySelector('.k'));
 }
 

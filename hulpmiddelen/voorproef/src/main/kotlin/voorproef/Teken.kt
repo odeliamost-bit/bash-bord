@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
 import java.io.File
 import nl.odelia.dashboard.ui.AppActies
@@ -64,6 +65,18 @@ fun main(args: Array<String>) {
     teken("9b-logboek", 411, 1500) { DashboardApp(staat, geen, beginScherm = Scherm.Logboek) }
     teken("9c-vertalen", 411, 900) { DashboardApp(staat, geen, beginScherm = Scherm.Vertalen(tekst = "Hoe laat begint de les morgen?")) }
     teken("10-tablet", 800, 1200) { DashboardApp(staat, geen) }
+    // Eigen meisje + plantje (alleen als er een pad is meegegeven; die plaatjes staan niet in de code)
+    fun plaatje(eigenschap: String): ImageBitmap? = System.getProperty(eigenschap).orEmpty().takeIf { it.isNotBlank() && File(it).isFile }
+        ?.let { org.jetbrains.skia.Image.makeFromEncoded(File(it).readBytes()).toComposeImageBitmap() }
+    val eigenMeisje = plaatje("meisje")
+    if (eigenMeisje != null) {
+        val metMeisje = object : AppActies {
+            override fun laadMeisje() = eigenMeisje
+            override fun laadPlantje() = plaatje("plantje")
+        }
+        teken("1b-vandaag-eigen-meisje", 411, 870) { DashboardApp(staat, metMeisje) }
+        teken("1c-eigen-meisje-smal", 360, 700) { DashboardApp(staat, metMeisje) }
+    }
     val metWeer = staat.copy(zeilweer = Voorbeeld.zeilweer())
     // Op de computer staan geen weer-apps: grijze vlakjes in plaats van de echte icoontjes.
     val metApps = object : AppActies {

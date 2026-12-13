@@ -138,6 +138,15 @@ class DashboardModel(app: Application) : AndroidViewModel(app), AppActies {
 
     override fun laadPlantje() = fotos.laadPlantje()?.asImageBitmap()
 
+    override fun laadMeisje() = fotos.laadMeisje()?.asImageBitmap()
+
+    override fun zetMeisje(pad: String?, klaar: () -> Unit) {
+        viewModelScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fotos.zetMeisje(pad) }
+            klaar()
+        }
+    }
+
     override fun zetPlantje(pad: String?, klaar: () -> Unit) {
         viewModelScope.launch {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fotos.zetPlantje(pad) }

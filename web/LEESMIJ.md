@@ -22,7 +22,7 @@ Gebouwd in bouwnacht 3 (13 dec 2026), naar het goedgekeurde plaatje `laptop/voor
 
 ## Hoe het werkt
 
-- Gewone HTML/CSS/JavaScript, geen bouwstap. `maak-site.sh` zet alles in één map en haalt meisje, Simulator en lettertype uit de app.
+- Gewone HTML/CSS/JavaScript, geen bouwstap. `maak-site.sh` zet alles in één map en haalt meisje, Simulator en lettertype uit de app. Een eigen meisje kiest Odelia bij Instellingen → 👧 Meisje op Thuis; dat staat alleen in localStorage van die laptop (`lokaal.js`), niet in de code.
 - Inloggen met de link uit de mail (Supabase). Reserve: de link plakken.
 - Geheime zin één keer per laptop. Sleutel = precies als de app (`js/versleutel.js` = `logica/Versleutel.kt`). De sleutel staat in IndexedDB als CryptoKey die niet uit te lezen is; de zin zelf nergens.
 - Aanpassen: eerst het nieuwste ophalen, dan aanpassen, dan versleuteld terug (`js/opslag.js`). Velden die de website niet kent blijven staan.

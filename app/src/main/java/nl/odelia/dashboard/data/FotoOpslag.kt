@@ -122,6 +122,27 @@ class FotoOpslag private constructor(private val context: Context) {
         }
     }
 
+    /**
+     * Eigen meisje op de welkomkaart (Thuis), uitgeknipt plaatje dat ze zelf kiest.
+     * Net als het plantje: alleen op dit apparaat (wel in de back-up), niet in de openbare code.
+     */
+    private val meisje = File(context.filesDir, "meisje.png")
+
+    fun laadMeisje(): Bitmap? = if (meisje.isFile) laad(meisje.path, 700) else null
+
+    /** Gekozen plaatje ([pad] uit [bewaarUri]) wordt het meisje; `null` = terug naar het oude meisje. */
+    fun zetMeisje(pad: String?) {
+        try {
+            if (pad == null) {
+                meisje.delete()
+            } else {
+                File(pad).copyTo(meisje, overwrite = true)
+                gooiWeg(pad)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun nieuwBestand() = File(map, UUID.randomUUID().toString() + ".jpg")
 
     /** Alleen bestanden in onze eigen fotomap weggooien. */

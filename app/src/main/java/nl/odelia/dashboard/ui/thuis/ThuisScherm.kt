@@ -73,6 +73,8 @@ fun ThuisScherm(
     // Eigen plantje: opnieuw laden als ze er net een koos.
     var plantjeVersie by remember { mutableIntStateOf(0) }
     val plantje = remember(plantjeVersie) { acties.laadPlantje() }
+    // Eigen meisje (zelf gekozen bij Instellingen). Geen? Dan het oude meisje.
+    val meisje = remember { acties.laadMeisje() }
 
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -83,7 +85,7 @@ fun ThuisScherm(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Bovenbalk(datumTekst(nu))
-            WelkomKaart(groet, onder, plantje, onKiesPlantje = {
+            WelkomKaart(groet, onder, plantje, meisje, onKiesPlantje = {
                 val kan = acties.kiesFoto { pad -> if (pad != null) acties.zetPlantje(pad) { plantjeVersie++ } }
                 if (!kan) onMelding("Foto kiezen lukte niet.")
             })
