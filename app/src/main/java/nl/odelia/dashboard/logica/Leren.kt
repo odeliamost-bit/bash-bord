@@ -229,9 +229,13 @@ data class QuizRonde(
 }
 
 /** Waarom de app een pauze voorstelt. */
-enum class PauzeReden(val tekst: String) {
-    Tijd("Je bent al 20 minuten bezig. Knap!"),
+enum class PauzeReden(private val zin: String) {
+    Tijd("Je bent al %d minuten bezig. Knap!"),
     Langzamer("Je antwoorden gaan wat langzamer. Misschien word je moe."),
+    ;
+
+    /** De zin voor het seintje; [minuten] = hoe lang je mag leren (uit Instellingen). */
+    fun tekst(minuten: Int = InstellingenData.LEREN_MINUTEN): String = if (this == Tijd) zin.format(minuten) else zin
 }
 
 /**
@@ -245,6 +249,8 @@ data class PauzeWacht(
     val tijden: List<Long> = emptyList(),
     /** Na "Nog even door": tot dan geen seintje. */
     val stilTot: Instant? = null,
+    /** Na zoveel tijd een seintje (Odelia kiest dit bij Instellingen). */
+    val leertijd: Duration = LEERTIJD,
 ) {
     /** Je hebt iets beantwoord. Geeft de nieuwe stand en, als het tijd is, een reden voor een pauze. */
     fun naAntwoord(duur: Duration, nu: Instant): Pair<PauzeWacht, PauzeReden?> {
@@ -253,7 +259,7 @@ data class PauzeWacht(
         val nieuw = copy(begin = begin ?: nu.minus(duur), tijden = if (ms in 1..MAX_TELT) tijden + ms else tijden)
         if (nieuw.stilTot != null && nu.isBefore(nieuw.stilTot)) return nieuw to null
         val reden = when {
-            Duration.between(nieuw.begin, nu) >= LEERTIJD -> PauzeReden.Tijd
+            Duration.between(nieuw.begin, nu) >= leertijd -> PauzeReden.Tijd
             nieuw.wordtLangzamer() -> PauzeReden.Langzamer
             else -> null
         }
@@ -264,7 +270,7 @@ data class PauzeWacht(
     fun doorgaan(nu: Instant): PauzeWacht = copy(tijden = emptyList(), stilTot = nu.plus(STIL))
 
     /** Na een pauze begint alles opnieuw. */
-    fun naPauze(): PauzeWacht = PauzeWacht()
+    fun naPauze(): PauzeWacht = PauzeWacht(leertijd = leertijd)
 
     private fun wordtLangzamer(): Boolean {
         if (tijden.size < BEGIN + LAATST) return false

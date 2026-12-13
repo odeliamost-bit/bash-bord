@@ -107,7 +107,7 @@ fun pastelVan(vak: String): Pastel = when (vak) {
 
 /**
  * Leren (ontwerp/Leren.dc.html): flashcards met bakjes, een quiz en zelf kaarten maken.
- * Werkt zonder internet. Na 20 minuten, of als je langzamer wordt, stelt de app een pauze voor.
+ * Werkt zonder internet. Na 20 minuten (instelbaar), of als je langzamer wordt, stelt de app een pauze voor.
  */
 @Composable
 fun LerenScherm(
@@ -126,20 +126,22 @@ fun LerenScherm(
     var rondje by remember { mutableStateOf(begin.rondje) }
     var omgedraaid by remember { mutableStateOf(begin.omgedraaid) }
     var quiz by remember { mutableStateOf(begin.quiz) }
-    var wacht by remember { mutableStateOf(PauzeWacht()) }
+    val minuten = staat.instellingen.lerenMinuten
+    val leertijd = Duration.ofMinutes(minuten.toLong())
+    var wacht by remember(minuten) { mutableStateOf(PauzeWacht(leertijd = leertijd)) }
     var seintje by remember { mutableStateOf(begin.seintje) }
     var pauzeTot by remember { mutableStateOf(begin.pauzeTot) }
     var vraagSinds by remember { mutableStateOf(Instant.now()) }
-    var focus by remember { mutableStateOf(FocusKlok()) }
+    var focus by remember(minuten) { mutableStateOf(FocusKlok.nieuw(leertijd)) }
 
-    // Focus-klok: elke seconde kijken of de 20 of 5 minuten om zijn.
+    // Focus-klok: elke seconde kijken of de leertijd (standaard 20 min) of de 5 minuten pauze om zijn.
     LaunchedEffect(focus.loopt) {
         while (focus.loopt) {
             delay(1_000)
             val (nieuw, klaar) = focus.bijwerken(Instant.now())
             focus = nieuw
             when (klaar) {
-                FocusFase.Leren -> onMelding("20 minuten geleerd! Nu 5 minuten pauze ☕")
+                FocusFase.Leren -> onMelding("$minuten minuten geleerd! Nu 5 minuten pauze ☕")
                 FocusFase.Pauze -> onMelding("Pauze klaar. Tik op Start voor een nieuwe ronde.")
                 null -> {}
             }
@@ -274,6 +276,7 @@ fun LerenScherm(
     seintje?.let { reden ->
         PauzeVraag(
             reden,
+            minuten,
             onDoor = {
                 seintje = null
                 wacht = wacht.doorgaan(Instant.now())
@@ -574,7 +577,7 @@ private fun FocusKaart(focus: FocusKlok, onFocus: (FocusKlok) -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tekst(if (pauze) "☕ Pauze" else "Focus-tijd", 18.sp, kleur = Color(0xFF2F5E43))
                 Tekst(
-                    if (pauze) "Even rust. Drink wat water." else "20 min leren, dan 5 min pauze",
+                    if (pauze) "Even rust. Drink wat water." else "${focus.leertijd.toMinutes()} min leren, dan 5 min pauze",
                     14.sp, dikte = FontWeight.Bold, kleur = Color(0xFF4F7A5E),
                 )
                 val vorm = RoundedCornerShape(999.dp)
@@ -592,8 +595,8 @@ private fun FocusKaart(focus: FocusKlok, onFocus: (FocusKlok) -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) { Tekst(if (focus.loopt) "⏸ Pauze" else "▶ Start", 16.sp, kleur = Color.White) }
-                if (!focus.loopt && focus != FocusKlok()) {
-                    ZachteKnop("↺ Opnieuw", { onFocus(FocusKlok()) }, Modifier.fillMaxWidth())
+                if (!focus.loopt && focus != focus.opnieuw()) {
+                    ZachteKnop("↺ Opnieuw", { onFocus(focus.opnieuw()) }, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -631,7 +634,7 @@ private fun HulpTegel(
 // ---- Pauze ----
 
 @Composable
-private fun PauzeVraag(reden: PauzeReden, onDoor: () -> Unit, onPauze: () -> Unit, onLees: (String) -> Unit) {
+private fun PauzeVraag(reden: PauzeReden, minuten: Int, onDoor: () -> Unit, onPauze: () -> Unit, onLees: (String) -> Unit) {
     val uitleg = "Een korte pauze helpt je hoofd. Daarna onthoud je meer."
     Dialog(onDismissRequest = onDoor) {
         Column(
@@ -644,9 +647,9 @@ private fun PauzeVraag(reden: PauzeReden, onDoor: () -> Unit, onPauze: () -> Uni
         ) {
             Tekst("😴", 44.sp)
             Tekst("Even pauze?", 24.sp, kleur = Bruin)
-            Tekst(reden.tekst, 17.sp, dikte = FontWeight.ExtraBold, kleur = Kleur.Inkt, uitlijning = TextAlign.Center)
+            Tekst(reden.tekst(minuten), 17.sp, dikte = FontWeight.ExtraBold, kleur = Kleur.Inkt, uitlijning = TextAlign.Center)
             Tekst(uitleg, 15.sp, dikte = FontWeight.Bold, kleur = Grijs, uitlijning = TextAlign.Center)
-            ZachteKnop("🔊 Voorlezen", { onLees("Even pauze? ${reden.tekst} $uitleg") })
+            ZachteKnop("🔊 Voorlezen", { onLees("Even pauze? ${reden.tekst(minuten)} $uitleg") })
             GroteKnop("Pauze, 5 minuten", onPauze, icoon = Icoontjes.vinkje)
             ZachteKnop("Nog even door", onDoor, Modifier.fillMaxWidth())
         }

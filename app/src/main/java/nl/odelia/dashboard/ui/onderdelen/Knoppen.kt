@@ -41,9 +41,31 @@ import nl.odelia.dashboard.ui.theme.Nunito
 @Composable
 fun TerugBalk(titel: String, onTerug: () -> Unit, rechts: @Composable RowScope.() -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        RondeKnop(Icoontjes.terug, "Terug", onTerug, maat = 52.dp)
+        TerugKnop(onTerug)
         Tekst(titel, 26.sp, Modifier.weight(1f), kleur = Color(0xFF5A3426), regel = 30.sp)
         rechts()
+    }
+}
+
+/**
+ * Terug-knop: dezelfde koraal knop met wit pijltje als bovenaan het menu (gekozen door Odelia, dec 2026).
+ * Groter pijltje, precies in het midden.
+ */
+@Composable
+fun TerugKnop(onTerug: () -> Unit, maat: Dp = 56.dp) {
+    val vorm = RoundedCornerShape(20.dp)
+    Box(
+        Modifier
+            .size(maat)
+            .shadow(6.dp, vorm, ambientColor = Kleur.Koraal, spotColor = Kleur.Koraal)
+            .clip(vorm)
+            .background(hoekVerloop(Kleur.KoraalLicht, Color(0xFFE07A62)))
+            .glans(vorm, licht = 0.45f, donker = 0.1f)
+            .clickable(onClick = onTerug)
+            .semantics { contentDescription = "Terug" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icoon(Icoontjes.pijlLinks, maat * 0.6f)
     }
 }
 

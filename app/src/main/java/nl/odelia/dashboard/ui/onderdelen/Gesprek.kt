@@ -46,7 +46,7 @@ private val Grijs = Color(0xFF7A4A38)
 @Composable
 fun KopBalk(titel: String, onder: String, onTerug: () -> Unit, rechts: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        RondeKnop(Icoontjes.terug, "Terug", onTerug, maat = 52.dp)
+        TerugKnop(onTerug)
         Column(Modifier.weight(1f)) {
             Tekst(titel, 28.sp, kleur = Bruin, regel = 31.sp)
             Tekst(onder, 14.sp, dikte = FontWeight.Bold, kleur = Grijs)

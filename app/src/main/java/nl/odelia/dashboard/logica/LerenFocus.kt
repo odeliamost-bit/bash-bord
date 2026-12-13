@@ -41,14 +41,21 @@ enum class FocusFase(val duur: Duration) {
 }
 
 /**
- * Focus-klok: 20 minuten leren, daarna vanzelf 5 minuten pauze.
+ * Focus-klok: 20 minuten leren (of wat Odelia kiest: [leertijd]), daarna vanzelf 5 minuten pauze.
  * [sinds] = wanneer de klok (weer) liep; null = stil. [over] = tijd die over was op dat moment.
  */
 data class FocusKlok(
     val fase: FocusFase = FocusFase.Leren,
     val over: Duration = FocusFase.Leren.duur,
     val sinds: Instant? = null,
+    val leertijd: Duration = FocusFase.Leren.duur,
 ) {
+    /** Hoe lang [f] duurt bij deze klok. */
+    fun duur(f: FocusFase): Duration = if (f == FocusFase.Leren) leertijd else f.duur
+
+    /** Klaar voor een nieuwe ronde (stil, vol). */
+    fun opnieuw(): FocusKlok = nieuw(leertijd)
+
     val loopt: Boolean get() = sinds != null
 
     fun overOp(nu: Instant): Duration {
@@ -57,7 +64,7 @@ data class FocusKlok(
     }
 
     /** Hoeveel van de ring nog vol is (1 = helemaal). */
-    fun deel(nu: Instant): Float = overOp(nu).toMillis().toFloat() / fase.duur.toMillis()
+    fun deel(nu: Instant): Float = overOp(nu).toMillis().toFloat() / duur(fase).toMillis()
 
     fun start(nu: Instant): FocusKlok = if (loopt) this else copy(sinds = nu)
 
@@ -72,15 +79,18 @@ data class FocusKlok(
         if (!overOp(nu).isZero) return this to null
         val klaarOp = s.plus(over)
         return when (fase) {
-            FocusFase.Leren -> FocusKlok(FocusFase.Pauze, FocusFase.Pauze.duur, klaarOp).let {
+            FocusFase.Leren -> FocusKlok(FocusFase.Pauze, FocusFase.Pauze.duur, klaarOp, leertijd).let {
                 // Telefoon lang weg geweest? Dan is de pauze ook al voorbij.
-                if (it.overOp(nu).isZero) FocusKlok() to FocusFase.Pauze else it to FocusFase.Leren
+                if (it.overOp(nu).isZero) opnieuw() to FocusFase.Pauze else it to FocusFase.Leren
             }
-            FocusFase.Pauze -> FocusKlok() to FocusFase.Pauze
+            FocusFase.Pauze -> opnieuw() to FocusFase.Pauze
         }
     }
 
     companion object {
+        /** Nieuwe, stille klok met [leertijd] minuten leren. */
+        fun nieuw(leertijd: Duration = FocusFase.Leren.duur) = FocusKlok(over = leertijd, leertijd = leertijd)
+
         /** "20:00" */
         fun alsTekst(d: Duration): String {
             val s = (d.toMillis() + 999) / 1000

@@ -34,7 +34,8 @@ class Ontvanger : BroadcastReceiver() {
         val klok = opslag.klokNu()
         when (intent.action) {
             Planner.HERINNER_IN -> {
-                if (Instellingen.isWerkdag(LocalDate.now()) && !klok.isIn && klok.vandaag.soort == DagSoort.Leeg) {
+                val vakantie = Bestanden.instellingen(context).nu().opVakantie(LocalDate.now())
+                if (Instellingen.isWerkdag(LocalDate.now()) && !vakantie && !klok.isIn && klok.vandaag.soort == DagSoort.Leeg) {
                     Meldingen.toon(
                         context, Meldingen.ID_KLOK, Meldingen.KANAAL_KLOK,
                         "Vergeet niet in te klokken", "Tik op Inklokken als je begonnen bent.",

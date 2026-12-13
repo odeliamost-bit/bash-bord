@@ -95,6 +95,12 @@ fun main(args: Array<String>) {
     teken("33-geld-tablet", 1280, 800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
+    // Instellingen met tabjes (dec 2026)
+    val vak = staat.copy(instellingen = staat.instellingen.copy(vakantieTot = Voorbeeld.nu.toLocalDate().plusDays(9)))
+    listOf("uiterlijk", "meldingen", "werk", "online", "backup").forEachIndexed { i, n ->
+        teken("4${i}-instellingen-$n", 411, 1500) { DashboardApp(vak, geen, beginScherm = Scherm.Instellingen(i)) }
+    }
+    teken("45-instellingen-scherm", 411, 870) { DashboardApp(vak, geen, beginScherm = Scherm.Instellingen(1)) }
     teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
 }
 
