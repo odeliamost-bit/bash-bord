@@ -238,7 +238,7 @@ private fun PlusMin(teken: String, uitleg: String, onClick: () -> Unit) {
 
 /** Overzicht: alles wat er gebeurd is, met weghalen en delen als tabel (CSV). */
 @Composable
-internal fun OverzichtPaneel(data: GeldData, vandaag: LocalDate, acties: AppActies, onMelding: (String) -> Unit) {
+internal fun OverzichtPaneel(data: GeldData, bank: nl.odelia.dashboard.logica.BankData, vandaag: LocalDate, acties: AppActies, onMelding: (String) -> Unit) {
     var hoeveel by remember { mutableIntStateOf(30) }
     var weg by remember { mutableStateOf<String?>(null) }
     Paneel(ruimte = 8.dp) {
@@ -261,7 +261,7 @@ internal fun OverzichtPaneel(data: GeldData, vandaag: LocalDate, acties: AppActi
             if (!acties.deelTekst("Geld", Geld.csv(data.boekingen, data.potjes))) onMelding("Delen lukte niet")
         }, Modifier.fillMaxWidth())
     }
-    weg?.let { id -> WegVraag(id, data, acties, onMelding) { weg = null } }
+    weg?.let { id -> BoekingVenster(id, data, bank, acties, onMelding) { weg = null } }
 }
 
 /** Eén regel: "Ah · Lekkers · uit Vrije geld   € 10,56". */
@@ -286,21 +286,6 @@ internal fun BoekingRegel(b: nl.odelia.dashboard.logica.Boeking, data: GeldData,
             BoekSoort.Over -> "🔁 "
         }
         Tekst(teken + Geld.bedrag(b.cent), 17.sp, kleur = if (b.soort == BoekSoort.In) GroenDonker else Bruin)
-    }
-}
-
-@Composable
-internal fun WegVraag(id: String, data: GeldData, acties: AppActies, onMelding: (String) -> Unit, onSluit: () -> Unit) {
-    val b = data.boekingen.find { it.id == id } ?: return onSluit()
-    Venster("Weghalen?", onSluit, onKlaar = {
-        acties.wijzigGeld { GeldBoek.verwijder(it, id) }
-        onMelding("Weggehaald")
-        onSluit()
-    }, klaarTekst = "Weg") {
-        Tekst(
-            "${b.notitie ?: categorie(b.categorie).label}: ${Geld.bedrag(b.cent)}",
-            18.sp, dikte = FontWeight.ExtraBold, kleur = Kleur.InktZacht, uitlijning = TextAlign.Center,
-        )
     }
 }
 

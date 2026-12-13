@@ -96,6 +96,17 @@ fun main(args: Array<String>) {
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
     teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
+    // ING-meldingen (0.30): verzonnen winkel en bedrag
+    val ingTekst = "Betaald € 7,95 · CCV*BAKKERIJ DE ZOETE 13-12 14:02"
+    val ingBoeking = Boeking("ing1", BoekSoort.Uit, 7_95, "vrij", "shop", Voorbeeld.nu.toLocalDate(), notitie = "🔔 Onbekend")
+    val ingGeld = geld.geld.copy(boekingen = geld.geld.boekingen + ingBoeking)
+    val ingBank = nl.odelia.dashboard.logica.BankData(
+        aan = true,
+        sporen = listOf(nl.odelia.dashboard.logica.BankSpoor("ing1", ingTekst, nl.odelia.dashboard.logica.BankMelding.tekstSleutel(ingTekst))),
+        wachtrij = listOf(nl.odelia.dashboard.logica.BankWacht("w1", BoekSoort.Uit, 3_10, "Onbekend", Voorbeeld.nu.toLocalDate(), "Betaald € 3,10 · SUMUP*FIETSMAKER JAN")),
+    )
+    teken("37-geld-boeking-aanpassen", 411, 1100) { nl.odelia.dashboard.ui.geld.BoekingVenster("ing1", ingGeld, ingBank, geen, {}, {}) }
+    teken("38-geld-ing-wacht", 411, 870) { DashboardApp(geld.copy(geld = ingGeld, bank = ingBank), geen, beginScherm = Scherm.Geld()) }
 }
 
 /** Verzonnen geld voor de plaatjes: een paar maanden boodschappen, lekkers en loon. */
