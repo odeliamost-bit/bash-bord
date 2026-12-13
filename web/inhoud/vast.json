@@ -1,0 +1,1032 @@
+{
+ "vakken": [
+  {
+   "emoji": "⚡",
+   "id": "elektro",
+   "naam": "Elektrotechniek"
+  },
+  {
+   "emoji": "🏛️",
+   "id": "burgerschap",
+   "naam": "Burgerschap"
+  },
+  {
+   "emoji": "📝",
+   "id": "nederlands",
+   "naam": "Nederlands"
+  },
+  {
+   "emoji": "🎯",
+   "id": "keuzedeel",
+   "naam": "Keuzedeel"
+  }
+ ],
+ "onderwerpen": [
+  {
+   "vak": "elektro",
+   "id": "relais",
+   "naam": "Relais en besturing"
+  },
+  {
+   "vak": "elektro",
+   "id": "ohm",
+   "naam": "Wet van Ohm"
+  },
+  {
+   "vak": "burgerschap",
+   "id": "politiek",
+   "naam": "Politiek en rechtsstaat"
+  },
+  {
+   "vak": "burgerschap",
+   "id": "werkgeld",
+   "naam": "Werk en geld"
+  },
+  {
+   "vak": "nederlands",
+   "id": "spelling",
+   "naam": "Werkwoorden spellen"
+  },
+  {
+   "vak": "nederlands",
+   "id": "teksten",
+   "naam": "Teksten lezen en schrijven"
+  },
+  {
+   "vak": "keuzedeel",
+   "id": "project",
+   "naam": "Project en bewijsstuk"
+  }
+ ],
+ "wachtdagen": [
+  0,
+  0,
+  1,
+  3,
+  7,
+  14
+ ],
+ "adviesSoorten": [
+  {
+   "emoji": "🔧",
+   "id": "repareren",
+   "label": "Repareren"
+  },
+  {
+   "emoji": "🧶",
+   "id": "maken",
+   "label": "Maken"
+  },
+  {
+   "emoji": "🍳",
+   "id": "koken",
+   "label": "Koken"
+  },
+  {
+   "emoji": "🪴",
+   "id": "planten",
+   "label": "Planten"
+  }
+ ],
+ "wensSoorten": [
+  {
+   "emoji": "👕",
+   "id": "Kleding",
+   "label": "Kleding"
+  },
+  {
+   "emoji": "🧶",
+   "id": "Haken",
+   "label": "Haken"
+  },
+  {
+   "emoji": "🏠",
+   "id": "Huis",
+   "label": "Huis"
+  },
+  {
+   "emoji": "🧴",
+   "id": "Verzorging",
+   "label": "Verzorging"
+  },
+  {
+   "emoji": "✨",
+   "id": "Overig",
+   "label": "Overig"
+  }
+ ],
+ "vragen": [
+  {
+   "goed": 0,
+   "onderwerp": "relais",
+   "id": "q1",
+   "uitleg": "Het NO-hulpcontact sluit zodra de spoel aantrekt. Zo blijft de stroom lopen als je de startknop loslaat.",
+   "opties": [
+    "Het NO-hulpcontact 13-14 van de magneetschakelaar",
+    "Het NC-contact van de stopknop",
+    "De spoel A1-A2",
+    "Het contact 95-96 van het overstroomrelais"
+   ],
+   "vraag": "Welk contact zet je parallel aan de startknop voor zelfhouding?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "relais",
+   "id": "q2",
+   "uitleg": "De stopknop is NC en staat in serie. Indrukken of een draadbreuk onderbreekt dan de stroom naar de spoel.",
+   "opties": [
+    "NO, parallel aan de startknop",
+    "NC, in serie met de rest",
+    "NO, in serie met de spoel",
+    "NC, parallel aan de spoel"
+   ],
+   "vraag": "Hoe sluit je de stopknop aan in de stuurstroomkring?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "relais",
+   "id": "q3",
+   "uitleg": "Zonder werkend zelfhoudcontact loopt de stroom alleen via de startknop. Loslaten betekent dan uit.",
+   "opties": [
+    "De stopknop is kapot",
+    "Het zelfhoudcontact is niet (goed) aangesloten",
+    "De motor is te zwaar belast",
+    "De spoel is te sterk"
+   ],
+   "vraag": "Je laat de startknop los en de motor stopt meteen. Wat is de meest waarschijnlijke fout?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "relais",
+   "id": "q4",
+   "uitleg": "NC-hulpcontacten eindigen op 1 en 2, zoals 11-12 of 21-22. NO-contacten eindigen op 3 en 4.",
+   "opties": [
+    "13-14",
+    "A1-A2",
+    "21-22",
+    "1-2 van het hoofdcontact"
+   ],
+   "vraag": "Welk klemnummer hoort bij een NC-hulpcontact?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "relais",
+   "id": "q5",
+   "uitleg": "Een NC-stopknop is draadbreukveilig. Een breuk werkt als indrukken: de spoel valt af.",
+   "opties": [
+    "De motor blijft draaien",
+    "De motor start vanzelf",
+    "De schakeling valt uit",
+    "Er gebeurt niets"
+   ],
+   "vraag": "De draad naar een NC-stopknop breekt. Wat gebeurt er?"
+  },
+  {
+   "antwoord": 3,
+   "onderwerp": "ohm",
+   "id": "q6",
+   "uitleg": "I = U ÷ R = 12 ÷ 4 = 3 A",
+   "eenheid": "A",
+   "vraag": "Er staat 12 V over een weerstand van 4 Ω. Hoe groot is de stroom?"
+  },
+  {
+   "antwoord": 115,
+   "onderwerp": "ohm",
+   "id": "q7",
+   "uitleg": "P = U × I = 230 × 0,5 = 115 W",
+   "eenheid": "W",
+   "vraag": "Een lamp op 230 V trekt 0,5 A. Hoe groot is het vermogen?"
+  },
+  {
+   "antwoord": 200,
+   "onderwerp": "ohm",
+   "id": "q8",
+   "uitleg": "U = I × R = 2 × 100 = 200 V",
+   "eenheid": "V",
+   "vraag": "Door een weerstand van 100 Ω loopt 2 A. Hoe groot is de spanning?"
+  },
+  {
+   "antwoord": 10,
+   "onderwerp": "ohm",
+   "id": "q9",
+   "uitleg": "I = P ÷ U = 2300 ÷ 230 = 10 A",
+   "eenheid": "A",
+   "vraag": "Een kachel van 2300 W op 230 V. Hoe groot is de stroom?"
+  },
+  {
+   "goed": 0,
+   "onderwerp": "politiek",
+   "id": "qb1",
+   "uitleg": "De wetgevende macht maakt de wetten. In Nederland zijn dat de regering en de Tweede en Eerste Kamer samen.",
+   "opties": [
+    "De wetgevende macht",
+    "De uitvoerende macht",
+    "De rechterlijke macht",
+    "De politie"
+   ],
+   "vraag": "Welke macht maakt de wetten?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "politiek",
+   "id": "qb2",
+   "uitleg": "De Tweede Kamer heeft 150 zetels. De Eerste Kamer heeft er 75.",
+   "opties": [
+    "75",
+    "100",
+    "150",
+    "225"
+   ],
+   "vraag": "Hoeveel zetels heeft de Tweede Kamer?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "politiek",
+   "id": "qb3",
+   "uitleg": "Je mag stemmen vanaf 18 jaar, als je de Nederlandse nationaliteit hebt.",
+   "opties": [
+    "16 jaar",
+    "18 jaar",
+    "21 jaar",
+    "25 jaar"
+   ],
+   "vraag": "Vanaf welke leeftijd mag je stemmen voor de Tweede Kamer?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "politiek",
+   "id": "qb4",
+   "uitleg": "Artikel 1: iedereen wordt in gelijke gevallen gelijk behandeld. Discriminatie mag niet.",
+   "opties": [
+    "Vrijheid van meningsuiting",
+    "Gelijke behandeling en geen discriminatie",
+    "Het koningshuis",
+    "Belasting betalen"
+   ],
+   "vraag": "Waar gaat artikel 1 van de Grondwet over?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "werkgeld",
+   "id": "qb5",
+   "uitleg": "Netto is wat overblijft na belasting en premies. Dat komt op je rekening.",
+   "opties": [
+    "Je brutoloon",
+    "Je nettoloon",
+    "Je vakantiegeld",
+    "Je cao"
+   ],
+   "vraag": "Wat krijg je echt op je rekening?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "werkgeld",
+   "id": "qb6",
+   "uitleg": "Werkgevers en vakbonden maken samen afspraken in een cao.",
+   "opties": [
+    "De regering en de Tweede Kamer",
+    "Werkgevers en vakbonden",
+    "De gemeente en de werknemer",
+    "De rechter en de werkgever"
+   ],
+   "vraag": "Wie maken samen een cao?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "spelling",
+   "id": "qn1",
+   "uitleg": "Truc: hij loopt → hij wordt. Stam 'word' + t.",
+   "opties": [
+    "word",
+    "wordt",
+    "wort",
+    "wordd"
+   ],
+   "vraag": "Hij ___ morgen 18 jaar."
+  },
+  {
+   "goed": 0,
+   "onderwerp": "spelling",
+   "id": "qn2",
+   "uitleg": "Bij 'ik' alleen de stam: ik vind. Truc: ik loop.",
+   "opties": [
+    "vind",
+    "vindt",
+    "vint",
+    "vinden"
+   ],
+   "vraag": "Ik ___ het spannend."
+  },
+  {
+   "goed": 1,
+   "onderwerp": "spelling",
+   "id": "qn3",
+   "uitleg": "De stam 'werk' eindigt op een k. Die zit in 't kofschip, dus -te: werkte.",
+   "opties": [
+    "werkde",
+    "werkte",
+    "werkten",
+    "werkt"
+   ],
+   "vraag": "Gisteren ___ ik de hele dag."
+  },
+  {
+   "goed": 1,
+   "onderwerp": "spelling",
+   "id": "qn4",
+   "uitleg": "Voltooid deelwoord. Stam 'gebeur' eindigt op r, niet in 't kofschip, dus een d: gebeurd.",
+   "opties": [
+    "gebeurt",
+    "gebeurd",
+    "gebeurdt",
+    "gebeur"
+   ],
+   "vraag": "Wat is er ___?"
+  },
+  {
+   "goed": 0,
+   "onderwerp": "spelling",
+   "id": "qn5",
+   "uitleg": "Staat 'jij' achter het werkwoord, dan geen t: word jij.",
+   "opties": [
+    "Word",
+    "Wordt",
+    "Wort",
+    "Worden"
+   ],
+   "vraag": "___ jij ook moe?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "teksten",
+   "id": "qn6",
+   "uitleg": "Een reclame wil je overtuigen om iets te kopen of te doen.",
+   "opties": [
+    "Informeren",
+    "Overtuigen",
+    "Amuseren",
+    "Uitleggen hoe iets werkt"
+   ],
+   "vraag": "Wat is meestal het doel van een reclame?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "teksten",
+   "id": "qn7",
+   "uitleg": "De hoofdgedachte is de belangrijkste boodschap. Je kunt hem in één zin zeggen.",
+   "opties": [
+    "De titel",
+    "Het eerste woord",
+    "De belangrijkste boodschap in één zin",
+    "De naam van de schrijver"
+   ],
+   "vraag": "Wat is de hoofdgedachte van een tekst?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "teksten",
+   "id": "qn8",
+   "uitleg": "In een formele mail zonder naam schrijf je: Geachte heer, mevrouw,",
+   "opties": [
+    "Hoi!",
+    "Hallo allemaal,",
+    "Geachte heer, mevrouw,",
+    "Beste vriend,"
+   ],
+   "vraag": "Je mailt een bedrijf en weet de naam niet. Hoe begin je?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "project",
+   "id": "qk1",
+   "uitleg": "Tijdgebonden: je doel heeft een datum waarop het klaar moet zijn.",
+   "opties": [
+    "Toetsbaar",
+    "Tijdgebonden",
+    "Teamwerk",
+    "Taak"
+   ],
+   "vraag": "Waar staat de T in SMART voor?"
+  },
+  {
+   "goed": 2,
+   "onderwerp": "project",
+   "id": "qk2",
+   "uitleg": "Reflectie: je kijkt terug. Wat ging goed? Wat doe je de volgende keer anders?",
+   "opties": [
+    "Resultaat",
+    "Rapport",
+    "Reflectie",
+    "Regel"
+   ],
+   "vraag": "Wat is de laatste R in STARR?"
+  },
+  {
+   "goed": 1,
+   "onderwerp": "project",
+   "id": "qk3",
+   "uitleg": "Een bewijsstuk laat zien wat je kunt, zoals een verslag, product of presentatie.",
+   "opties": [
+    "Een cijferlijst",
+    "Iets wat je maakt om te laten zien dat je iets kunt",
+    "Een brief van je ouders",
+    "Je rooster"
+   ],
+   "vraag": "Wat is een bewijsstuk?"
+  }
+ ],
+ "geld": {
+  "sparen": [
+   {
+    "vaak": true,
+    "emoji": "🐷",
+    "kleur": "#F7A8C4",
+    "id": "spaar",
+    "label": "Spaarrekening"
+   },
+   {
+    "vaak": true,
+    "emoji": "🛟",
+    "kleur": "#F49A8E",
+    "id": "nood",
+    "label": "Noodrekening"
+   },
+   {
+    "vaak": true,
+    "emoji": "📈",
+    "kleur": "#8E9CF0",
+    "id": "beleg",
+    "label": "Beleggen"
+   }
+  ],
+  "uitgaven": [
+   {
+    "vaak": true,
+    "emoji": "🍫",
+    "kleur": "#8EC5F5",
+    "id": "lekkers",
+    "label": "Lekkers"
+   },
+   {
+    "vaak": true,
+    "emoji": "🥪",
+    "kleur": "#F6CF5A",
+    "id": "werk",
+    "label": "Lunch werk"
+   },
+   {
+    "vaak": true,
+    "emoji": "👕",
+    "kleur": "#F7A8C4",
+    "id": "kleding",
+    "label": "Kleding"
+   },
+   {
+    "vaak": true,
+    "emoji": "🛍️",
+    "kleur": "#F2A7D8",
+    "id": "shop",
+    "label": "Shoppen"
+   },
+   {
+    "vaak": true,
+    "emoji": "📱",
+    "kleur": "#B9A3F0",
+    "id": "abo",
+    "label": "Abonnement"
+   },
+   {
+    "vaak": true,
+    "emoji": "🧺",
+    "kleur": "#9ACFAE",
+    "id": "bood",
+    "label": "Boodschap"
+   },
+   {
+    "vaak": true,
+    "emoji": "🧴",
+    "kleur": "#F8C29C",
+    "id": "verz",
+    "label": "Verzorging"
+   },
+   {
+    "vaak": false,
+    "emoji": "🩺",
+    "kleur": "#9AD1D4",
+    "id": "zorg",
+    "label": "Zorg"
+   },
+   {
+    "vaak": false,
+    "emoji": "🎁",
+    "kleur": "#A9C99A",
+    "id": "cadeau",
+    "label": "Cadeaus"
+   },
+   {
+    "vaak": false,
+    "emoji": "⛵",
+    "kleur": "#8EC5F5",
+    "id": "uitje",
+    "label": "Uitjes"
+   },
+   {
+    "vaak": false,
+    "emoji": "🧶",
+    "kleur": "#F7B7AE",
+    "id": "hand",
+    "label": "Handwerk"
+   },
+   {
+    "vaak": false,
+    "emoji": "⛪",
+    "kleur": "#D2BDF0",
+    "id": "kerk",
+    "label": "Kerk/goed doel"
+   },
+   {
+    "vaak": false,
+    "emoji": "✨",
+    "kleur": "#F7DA8A",
+    "id": "wens",
+    "label": "Wensenlijst"
+   },
+   {
+    "vaak": false,
+    "emoji": "🚆",
+    "kleur": "#9AA8F0",
+    "id": "ov",
+    "label": "Vervoer"
+   },
+   {
+    "vaak": false,
+    "emoji": "🪴",
+    "kleur": "#B9DDB0",
+    "id": "plant",
+    "label": "Planten"
+   },
+   {
+    "vaak": false,
+    "emoji": "📄",
+    "kleur": "#D9CFC6",
+    "id": "rek",
+    "label": "Rekeningen"
+   }
+  ],
+  "inkomen": [
+   {
+    "vaak": true,
+    "emoji": "💶",
+    "kleur": "#9ACFAE",
+    "id": "loon",
+    "label": "Loon"
+   },
+   {
+    "vaak": true,
+    "emoji": "🏥",
+    "kleur": "#9AD1D4",
+    "id": "toeslag",
+    "label": "Zorgtoeslag"
+   },
+   {
+    "vaak": true,
+    "emoji": "↩️",
+    "kleur": "#8EC5F5",
+    "id": "terug",
+    "label": "Terug"
+   },
+   {
+    "vaak": true,
+    "emoji": "🎁",
+    "kleur": "#F7A8C4",
+    "id": "oma",
+    "label": "Gekregen"
+   },
+   {
+    "vaak": true,
+    "emoji": "🏷️",
+    "kleur": "#F6CF5A",
+    "id": "verkocht",
+    "label": "Verkocht"
+   }
+  ]
+ },
+ "receptSoorten": [
+  {
+   "emoji": "🍝",
+   "id": "Avond",
+   "label": "Avondeten"
+  },
+  {
+   "emoji": "🥪",
+   "id": "Lunch",
+   "label": "Lunch"
+  },
+  {
+   "emoji": "🍰",
+   "id": "Bakken",
+   "label": "Bakken"
+  },
+  {
+   "emoji": "💡",
+   "id": "Idee",
+   "label": "Ideeën"
+  }
+ ],
+ "advies": [
+  {
+   "woorden": [
+    "fiets",
+    "band",
+    "lek",
+    "plakken",
+    "binnenband"
+   ],
+   "nodig": [
+    {
+     "emoji": "🔧",
+     "label": "bandenlichter"
+    },
+    {
+     "emoji": "🩹",
+     "label": "plakset"
+    },
+    {
+     "emoji": "🪣",
+     "label": "bak water"
+    },
+    {
+     "emoji": "💨",
+     "label": "pomp"
+    }
+   ],
+   "stappen": [
+    {
+     "emoji": "🔧",
+     "tekst": "Haal de band met de bandenlichter van de velg."
+    },
+    {
+     "emoji": "🎈",
+     "tekst": "Trek de binnenband eruit en pomp hem een beetje op."
+    },
+    {
+     "emoji": "🪣",
+     "tekst": "Houd hem in water. Waar bubbels komen, zit het gat."
+    },
+    {
+     "emoji": "🩹",
+     "tekst": "Maak het droog, smeer lijm en plak de pleister erop."
+    },
+    {
+     "emoji": "💨",
+     "tekst": "Doe de band terug en pomp hem hard op. Klaar!"
+    }
+   ],
+   "intro": "Geen zorgen! We doen het samen, stap voor stap. 💪",
+   "id": "fietsband",
+   "soort": "repareren",
+   "vraag": "Mijn fietsband is lek 🚲"
+  },
+  {
+   "woorden": [
+    "haken",
+    "haak",
+    "rondje",
+    "magische ring",
+    "wol"
+   ],
+   "nodig": [
+    {
+     "emoji": "🧶",
+     "label": "wol"
+    },
+    {
+     "emoji": "🪡",
+     "label": "haaknaald"
+    },
+    {
+     "emoji": "✂️",
+     "label": "schaar"
+    }
+   ],
+   "stappen": [
+    {
+     "emoji": "🔁",
+     "tekst": "Maak een magische ring om je vinger."
+    },
+    {
+     "emoji": "🪡",
+     "tekst": "Haak 6 vasten in de ring."
+    },
+    {
+     "emoji": "🎯",
+     "tekst": "Trek het eindje aan. De ring gaat dicht."
+    },
+    {
+     "emoji": "✨",
+     "tekst": "Sluit af met een halve vaste. Klaar!"
+    }
+   ],
+   "intro": "Leuk! Pak je haakpen erbij. 🧶",
+   "id": "haakrondje",
+   "soort": "maken",
+   "vraag": "Hoe haak ik een rondje? 🧶"
+  },
+  {
+   "woorden": [
+    "rijst",
+    "koken",
+    "pan"
+   ],
+   "nodig": [
+    {
+     "emoji": "🍚",
+     "label": "rijst"
+    },
+    {
+     "emoji": "🍲",
+     "label": "pan met deksel"
+    },
+    {
+     "emoji": "💧",
+     "label": "water"
+    }
+   ],
+   "stappen": [
+    {
+     "emoji": "🍚",
+     "tekst": "Doe 1 kopje rijst en 2 kopjes water in de pan."
+    },
+    {
+     "emoji": "🔥",
+     "tekst": "Zet het vuur hoog tot het kookt."
+    },
+    {
+     "emoji": "⏲️",
+     "tekst": "Deksel erop, vuur laag, 12 minuten wachten."
+    },
+    {
+     "emoji": "😋",
+     "tekst": "Vuur uit, nog 5 minuten laten staan. Klaar!"
+    }
+   ],
+   "intro": "Makkelijk! Dit kun jij. 🍳",
+   "id": "rijst",
+   "soort": "koken",
+   "vraag": "Hoe kook ik rijst? 🍚"
+  },
+  {
+   "woorden": [
+    "plant",
+    "slap",
+    "water",
+    "gieten",
+    "aarde"
+   ],
+   "nodig": [
+    {
+     "emoji": "💧",
+     "label": "gieter"
+    },
+    {
+     "emoji": "👆",
+     "label": "je vinger"
+    }
+   ],
+   "stappen": [
+    {
+     "emoji": "👆",
+     "tekst": "Voel met je vinger in de aarde. Is het droog?"
+    },
+    {
+     "emoji": "💧",
+     "tekst": "Droog? Geef water tot het onderin eruit loopt."
+    },
+    {
+     "emoji": "☀️",
+     "tekst": "Zet de plant op een lichte plek, niet in de felle zon."
+    },
+    {
+     "emoji": "⏳",
+     "tekst": "Wacht een dag. Meestal staat hij weer rechtop!"
+    }
+   ],
+   "intro": "Even kijken wat je plant nodig heeft. 🌱",
+   "id": "plant",
+   "soort": "planten",
+   "vraag": "Mijn plant hangt slap 🪴"
+  }
+ ],
+ "kaarten": [
+  {
+   "antwoord": "Een NO-hulpcontact van de magneetschakelaar staat parallel aan de startknop. Laat je de startknop los, dan blijft de spoel bekrachtigd via dat contact.",
+   "onderwerp": "relais",
+   "id": "r1",
+   "vraag": "Wat is een zelfhoudschakeling?"
+  },
+  {
+   "antwoord": "Bij een draadbreuk of losse draad valt de schakeling dan vanzelf uit. Dat is veilig. Indrukken onderbreekt de stroom naar de spoel.",
+   "onderwerp": "relais",
+   "id": "r2",
+   "vraag": "Waarom is de stopknop een NC-contact?"
+  },
+  {
+   "antwoord": "Normally Open: maakcontact. In rust open, sluit als je drukt. Klemnummers eindigen op 3 en 4, bijvoorbeeld 13-14.",
+   "onderwerp": "relais",
+   "id": "r3",
+   "vraag": "Wat betekent NO?"
+  },
+  {
+   "antwoord": "Normally Closed: verbreekcontact. In rust gesloten, opent als je drukt. Klemnummers eindigen op 1 en 2, bijvoorbeeld 21-22.",
+   "onderwerp": "relais",
+   "id": "r4",
+   "vraag": "Wat betekent NC?"
+  },
+  {
+   "antwoord": "A1 en A2.",
+   "onderwerp": "relais",
+   "id": "r5",
+   "vraag": "Wat zijn de klemmen van de spoel van een magneetschakelaar?"
+  },
+  {
+   "antwoord": "1-2, 3-4 en 5-6. Bovenaan de voeding (L1, L2, L3), onderaan naar de motor (T1, T2, T3).",
+   "onderwerp": "relais",
+   "id": "r6",
+   "vraag": "Wat zijn de hoofdcontacten van een magneetschakelaar?"
+  },
+  {
+   "antwoord": "De stuurstroomkring bedient de spoel (knoppen, hulpcontacten). De hoofdstroomkring voedt de verbruiker, bijvoorbeeld de motor.",
+   "onderwerp": "relais",
+   "id": "r7",
+   "vraag": "Verschil tussen stuurstroomkring en hoofdstroomkring?"
+  },
+  {
+   "antwoord": "Het beschermt de motor tegen overbelasting. Het NC-contact 95-96 staat in de stuurstroomkring en schakelt de spoel uit.",
+   "onderwerp": "relais",
+   "id": "r8",
+   "vraag": "Wat doet een thermisch overstroomrelais?"
+  },
+  {
+   "antwoord": "U = I × R\nU = spanning in volt (V)\nI = stroom in ampère (A)\nR = weerstand in ohm (Ω)",
+   "onderwerp": "ohm",
+   "id": "o1",
+   "vraag": "Wat is de wet van Ohm?"
+  },
+  {
+   "antwoord": "P = U × I\nP in watt (W). Ook: P = I² × R.",
+   "onderwerp": "ohm",
+   "id": "o2",
+   "vraag": "Hoe reken je vermogen uit?"
+  },
+  {
+   "antwoord": "I = U ÷ R = 230 ÷ 46 = 5 A",
+   "onderwerp": "ohm",
+   "id": "o3",
+   "vraag": "230 V over een weerstand van 46 Ω. Hoe groot is de stroom?"
+  },
+  {
+   "antwoord": "I = U ÷ R\nR = U ÷ I",
+   "onderwerp": "ohm",
+   "id": "o4",
+   "vraag": "Hoe schrijf je de wet van Ohm om naar I en naar R?"
+  },
+  {
+   "antwoord": "1. Wetgevende macht: maakt de wetten.\n2. Uitvoerende macht: voert de wetten uit.\n3. Rechterlijke macht: oordeelt bij ruzie of misdaad.",
+   "onderwerp": "politiek",
+   "id": "b1",
+   "vraag": "Wat zijn de drie machten van de trias politica?"
+  },
+  {
+   "antwoord": "Zo heeft niemand alle macht. De machten houden elkaar in de gaten.",
+   "onderwerp": "politiek",
+   "id": "b2",
+   "vraag": "Waarom zijn de drie machten gescheiden?"
+  },
+  {
+   "antwoord": "150 zetels.",
+   "onderwerp": "politiek",
+   "id": "b3",
+   "vraag": "Hoeveel zetels heeft de Tweede Kamer?"
+  },
+  {
+   "antwoord": "75 zetels.",
+   "onderwerp": "politiek",
+   "id": "b4",
+   "vraag": "Hoeveel zetels heeft de Eerste Kamer?"
+  },
+  {
+   "antwoord": "Vanaf 18 jaar, als je de Nederlandse nationaliteit hebt.",
+   "onderwerp": "politiek",
+   "id": "b5",
+   "vraag": "Vanaf welke leeftijd mag je stemmen voor de Tweede Kamer?"
+  },
+  {
+   "antwoord": "Iedereen in Nederland wordt in gelijke gevallen gelijk behandeld. Discriminatie is niet toegestaan.",
+   "onderwerp": "politiek",
+   "id": "b6",
+   "vraag": "Waar gaat artikel 1 van de Grondwet over?"
+  },
+  {
+   "antwoord": "Collectieve arbeidsovereenkomst. Afspraken over bijvoorbeeld loon en werktijden, gemaakt door werkgevers en vakbonden, voor een hele groep werknemers.",
+   "onderwerp": "werkgeld",
+   "id": "b7",
+   "vraag": "Wat is een cao?"
+  },
+  {
+   "antwoord": "Bruto = je loon vóór belasting en premies.\nNetto = wat je echt op je rekening krijgt.",
+   "onderwerp": "werkgeld",
+   "id": "b8",
+   "vraag": "Wat is het verschil tussen bruto en netto loon?"
+  },
+  {
+   "antwoord": "Een vakbond komt op voor werknemers. Hij praat met werkgevers over bijvoorbeeld loon en de cao.",
+   "onderwerp": "werkgeld",
+   "id": "b9",
+   "vraag": "Wat doet een vakbond?"
+  },
+  {
+   "antwoord": "Zet er 'lopen' voor in de plaats.\nHij loopt → hij wordt.\nIk loop → ik word.",
+   "onderwerp": "spelling",
+   "id": "n1",
+   "vraag": "Twijfel tussen d, t of dt (nu)? Welke truc helpt?"
+  },
+  {
+   "antwoord": "Ik vind. Bij 'ik' komt er geen t achter de stam.",
+   "onderwerp": "spelling",
+   "id": "n2",
+   "vraag": "Ik (vinden) het leuk. Hoe schrijf je het?"
+  },
+  {
+   "antwoord": "Word jij. Staat 'jij' achter het werkwoord, dan geen t.",
+   "onderwerp": "spelling",
+   "id": "n3",
+   "vraag": "(Worden) jij ook moe? Hoe schrijf je het?"
+  },
+  {
+   "antwoord": "Kijk naar de laatste letter van de stam. Zit die in 't kofschip (t, k, f, s, ch, p)? Dan -te. Anders -de.\nwerk → werkte, woon → woonde.",
+   "onderwerp": "spelling",
+   "id": "n4",
+   "vraag": "Verleden tijd: -te of -de? Hoe weet je dat?"
+  },
+  {
+   "antwoord": "Gebeurd. Het is een voltooid deelwoord. De stam 'gebeur' eindigt op een r. Die zit niet in 't kofschip, dus een d.",
+   "onderwerp": "spelling",
+   "id": "n5",
+   "vraag": "Het is gisteren (gebeuren). Gebeurd of gebeurt?"
+  },
+  {
+   "antwoord": "Onderwerp = waar de tekst over gaat, in een paar woorden.\nHoofdgedachte = de belangrijkste boodschap, in één zin.",
+   "onderwerp": "teksten",
+   "id": "n6",
+   "vraag": "Wat is het verschil tussen onderwerp en hoofdgedachte?"
+  },
+  {
+   "antwoord": "Informeren, overtuigen, activeren (iemand iets laten doen) en amuseren.",
+   "onderwerp": "teksten",
+   "id": "n7",
+   "vraag": "Welke tekstdoelen zijn er?"
+  },
+  {
+   "antwoord": "Geachte heer, mevrouw,",
+   "onderwerp": "teksten",
+   "id": "n8",
+   "vraag": "Hoe begin je een formele mail als je de naam niet weet?"
+  },
+  {
+   "antwoord": "Eén onderwerp of gedachte per alinea. Vaak staat de kern in de eerste zin.",
+   "onderwerp": "teksten",
+   "id": "n9",
+   "vraag": "Wat zet je in een alinea?"
+  },
+  {
+   "antwoord": "Iets wat je maakt om te laten zien dat je iets kunt. Bijvoorbeeld een verslag, product, filmpje of presentatie. Het moet passen bij de eisen van je keuzedeel.",
+   "onderwerp": "project",
+   "id": "k1",
+   "vraag": "Wat is een bewijsstuk?"
+  },
+  {
+   "antwoord": "Lees de opdracht en de beoordeling goed. Snap je iets niet? Vraag het aan je docent.",
+   "onderwerp": "project",
+   "id": "k2",
+   "vraag": "Wat doe je eerst bij een nieuw project?"
+  },
+  {
+   "antwoord": "Specifiek, Meetbaar, Acceptabel, Realistisch, Tijdgebonden.",
+   "onderwerp": "project",
+   "id": "k3",
+   "vraag": "Wat betekent SMART bij een doel?"
+  },
+  {
+   "antwoord": "Zo vertel je over wat je deed:\nSituatie, Taak, Actie, Resultaat, Reflectie.",
+   "onderwerp": "project",
+   "id": "k4",
+   "vraag": "Wat is de STARR-methode?"
+  },
+  {
+   "antwoord": "Welke taken er zijn, wie wat doet, wanneer het klaar moet zijn, en wat je nodig hebt.",
+   "onderwerp": "project",
+   "id": "k5",
+   "vraag": "Wat zet je in een planning?"
+  }
+ ]
+}

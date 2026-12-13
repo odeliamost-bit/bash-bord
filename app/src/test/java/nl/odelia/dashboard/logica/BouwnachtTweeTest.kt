@@ -79,7 +79,7 @@ class PoortTest {
     fun alleenTussen16En18() {
         val d = java.time.LocalDate.of(2026, 11, 23)
         assertEquals(d.atTime(16, 0), Poort.volgende(d.atTime(9, 0), java.time.LocalTime.of(18, 0)))
-        assertEquals(d.atTime(16, 17), Poort.volgende(d.atTime(16, 0), java.time.LocalTime.of(18, 0)))
+        assertEquals(d.atTime(16, 15), Poort.volgende(d.atTime(16, 0), java.time.LocalTime.of(18, 0)))
         assertNull(Poort.volgende(d.atTime(17, 50), java.time.LocalTime.of(18, 0)))
         assertEquals(poort, Poort.lees(Poort.schrijf(poort)))
     }

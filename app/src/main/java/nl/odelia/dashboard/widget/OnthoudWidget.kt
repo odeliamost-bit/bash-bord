@@ -3,6 +3,8 @@ package nl.odelia.dashboard.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +30,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.flow.map
 import nl.odelia.dashboard.MainActivity
 import nl.odelia.dashboard.data.Opslag
 import nl.odelia.dashboard.logica.Overzicht
@@ -36,8 +39,14 @@ import nl.odelia.dashboard.meldingen.Meldingen
 /** Snel iets onthouden vanaf het startscherm: typen/plakken (＋) of inspreken (🎤). */
 class OnthoudWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val vandaag = Overzicht.van(Opslag.van(context).onthoudNu(), java.time.LocalDate.now()).vandaag.size
-        provideContent { Inhoud(context, vandaag) }
+        // Live volgen (zie KlokWidget): provideGlance draait maar één keer zolang de widget wakker is.
+        val opslag = Opslag.van(context)
+        val begin = Overzicht.van(opslag.onthoudNu(), java.time.LocalDate.now()).vandaag.size
+        val stroom = opslag.onthoud().map { Overzicht.van(it, java.time.LocalDate.now()).vandaag.size }
+        provideContent {
+            val vandaag by stroom.collectAsState(begin)
+            Inhoud(context, vandaag)
+        }
     }
 
     @Composable

@@ -9,7 +9,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Poort-check (bouwnacht 2, gewenst door Odelia): na 16:00, zolang ze nog ingeklokt is, kijkt de app elke 17 minuten
+ * Poort-check (bouwnacht 2, gewenst door Odelia): na 16:00, zolang ze nog ingeklokt is, kijkt de app elke 15 minuten
  * één keer waar de telefoon ongeveer is. Buiten de poort van het werk? Dan een zoempje: "Vergeten uit te klokken?".
  * - Staat standaard **uit**. Alleen aan als Odelia het zelf aanzet en Android "Altijd toestaan" geeft.
  * - Geen constante locatie: één korte vraag per keer, en alleen tussen 16:00 en het vangnet (18:00).
@@ -19,7 +19,7 @@ data class PoortData(val aan: Boolean = false, val lat: Double? = null, val lon:
 
 object Poort {
     val VANAF: LocalTime = LocalTime.of(16, 0)
-    const val ELKE_MINUTEN = 17L
+    const val ELKE_MINUTEN = 15L
     /** Verder dan dit van de poort = buiten (met marge voor onnauwkeurige locatie). */
     const val STRAAL_M = 250.0
 
@@ -41,7 +41,7 @@ object Poort {
         return afstand(pl, po, lat, lon) - nauwkeurigM > STRAAL_M
     }
 
-    /** Volgende check: vanaf 16:00 om de 17 min, en niet meer na [tot] (het vangnet). */
+    /** Volgende check: vanaf 16:00 om de 15 min, en niet meer na [tot] (het vangnet). */
     fun volgende(nu: LocalDateTime, tot: LocalTime): LocalDateTime? {
         val start = nu.toLocalDate().atTime(VANAF)
         val m = if (nu.isBefore(start)) start else nu.plusMinutes(ELKE_MINUTEN)

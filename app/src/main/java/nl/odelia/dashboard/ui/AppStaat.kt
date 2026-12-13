@@ -136,6 +136,10 @@ interface AppActies {
     fun gooiFotoWeg(pad: String) {}
     /** Klein plaatje van een foto, of `null`. */
     fun laadFoto(pad: String): ImageBitmap? = null
+    /** Eigen plantje op de welkomkaart, of `null` als ze er (nog) geen koos. Alleen op dit apparaat. */
+    fun laadPlantje(): ImageBitmap? = null
+    /** Foto uit [kiesFoto] als plantje bewaren, of weghalen met `null`. Daarna [klaar]. */
+    fun zetPlantje(pad: String?, klaar: () -> Unit = {}) {}
     /** Advies aanpassen (⭐-favorieten). Wordt meteen op de telefoon bewaard (advies.json). Gaat nooit online. */
     fun wijzigAdvies(wat: (AdviesData) -> AdviesData) {}
     /** Recepten en ideeën aanpassen. Wordt meteen bewaard in recepten.json. */

@@ -26,7 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -47,12 +50,15 @@ import nl.odelia.dashboard.ui.theme.Kleur
 
 /**
  * "Goedemorgen, Odelia!" met haar meisje links (hoofd steekt boven de kaart uit)
- * en het plantje rechts op een hangend plankje.
+ * en rechtsonder haar eigen plantje, dat op de onderrand staat met een zacht schaduwtje
+ * (gekozen door Odelia, dec 2026: geen plankje, geen Voorleesknop).
+ * Het plantje is een foto die ze zelf in de app kiest: hij staat alleen op het apparaat,
+ * niet in de (openbare) code. Nog geen foto? Dan een rond knopje om er een te kiezen.
  * Maten komen uit het ontwerp (kaart 354 breed, 168 hoog). Is de kaart smaller,
  * dan wordt het meisje iets kleiner en valt links een stukje haar weg.
  */
 @Composable
-fun WelkomKaart(groet: String, onderregel: String, onVoorlezen: () -> Unit) {
+fun WelkomKaart(groet: String, onderregel: String, plantje: ImageBitmap?, onKiesPlantje: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val breed = maxWidth
         val s = (breed / 354.dp).coerceIn(0.92f, 1f)
@@ -75,15 +81,6 @@ fun WelkomKaart(groet: String, onderregel: String, onVoorlezen: () -> Unit) {
                 Belletjes(Modifier.matchParentSize().clip(kaartVorm))
             }
 
-            // Plantje
-            Plantje(
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 14.dp)
-                    .padding(bottom = 22.dp)
-                    .size(74.dp, 112.dp),
-            )
-
             // Meisje: links en onder netjes afgeknipt, boven mag ze uitsteken
             Box(
                 Modifier
@@ -100,6 +97,53 @@ fun WelkomKaart(groet: String, onderregel: String, onVoorlezen: () -> Unit) {
                         .wrapContentWidth(Alignment.End, unbounded = true)
                         .size(meisjeBreedte, meisjeHoogte),
                 )
+            }
+
+            // Plantje rechtsonder, staat op de onderrand van de kaart
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 4.dp, bottom = 2.dp)
+                    .size(60.dp, 92.dp),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                if (plantje != null) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val w = size.width
+                        val h = size.height
+                        val d = 1.dp.toPx()
+                        drawOval(
+                            Brush.radialGradient(
+                                listOf(Color(0x66965032), Color(0x00965032)),
+                                center = Offset(w / 2, h - 6 * d),
+                                radius = w * 0.45f,
+                            ),
+                            topLeft = Offset(w * 0.08f, h - 11 * d),
+                            size = Size(w * 0.84f, 10 * d),
+                        )
+                    }
+                    Image(
+                        bitmap = plantje,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.padding(bottom = 6.dp).size(48.dp, 80.dp),
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .padding(bottom = 10.dp)
+                            .size(48.dp)
+                            .shadow(6.dp, CircleShape, ambientColor = Kleur.KaartSchaduw, spotColor = Kleur.KaartSchaduw)
+                            .clip(CircleShape)
+                            .background(Kleur.Kaart)
+                            .glans(CircleShape, licht = 0.9f, donker = 0f)
+                            .clickable(onClick = onKiesPlantje)
+                            .semantics { contentDescription = "Plantje kiezen" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Tekst("🪴", 22.sp)
+                    }
+                }
             }
 
             // Tekst
@@ -122,7 +166,6 @@ fun WelkomKaart(groet: String, onderregel: String, onVoorlezen: () -> Unit) {
                     kleur = Color(0xFF7A4A38),
                     regel = 17.sp,
                 )
-                VoorleesKnop(onVoorlezen, Modifier.padding(top = 6.dp))
             }
         }
     }

@@ -11,8 +11,6 @@ object Instellingen {
     const val WEEKDOEL = 35f
     val HERINNER_INKLOKKEN: LocalTime = LocalTime.of(7, 50)
     val HERINNER_UITKLOKKEN: LocalTime = LocalTime.of(15, 50)
-    /** Ochtendmelding: zoveel minuten na inklokken. */
-    const val OCHTEND_NA_MINUTEN = 20L
     /** Urenmail: zoveel minuten na uitklokken op vrijdag. */
     const val URENMAIL_NA_MINUTEN = 30L
     /** Seintje voor een deadline: de dag ervoor om deze tijd. */

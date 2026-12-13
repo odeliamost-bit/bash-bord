@@ -104,6 +104,24 @@ class FotoOpslag private constructor(private val context: Context) {
         null
     }
 
+    /** Eigen plantje op de welkomkaart (Thuis). Eén bestand, alleen op dit apparaat (wel in de back-up). */
+    private val plantje = File(context.filesDir, "plantje.png")
+
+    fun laadPlantje(): Bitmap? = if (plantje.isFile) laad(plantje.path, 500) else null
+
+    /** Gekozen foto ([pad] uit [bewaarUri]) wordt het plantje; `null` = plantje weg. */
+    fun zetPlantje(pad: String?) {
+        try {
+            if (pad == null) {
+                plantje.delete()
+            } else {
+                File(pad).copyTo(plantje, overwrite = true)
+                gooiWeg(pad)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun nieuwBestand() = File(map, UUID.randomUUID().toString() + ".jpg")
 
     /** Alleen bestanden in onze eigen fotomap weggooien. */

@@ -75,7 +75,7 @@ fun PoortKaart(acties: AppActies) {
     ) {
         Tekst("📍 Poort-check bij uitklokken", 17.sp, kleur = Kleur.Inkt)
         Tekst(
-            "Na 16:00, als je nog ingeklokt bent, kijkt de app om de 17 minuten één keer waar je bent. Buiten de poort? Dan een zoempje. " +
+            "Na 16:00, als je nog ingeklokt bent, kijkt de app om de 15 minuten één keer waar je bent. Buiten de poort? Dan een zoempje. " +
                 "Geen constante locatie, tot 18:00. De plek van de poort blijft op deze telefoon.",
             14.sp, dikte = FontWeight.Bold, kleur = Kleur.InktZacht,
         )
