@@ -20,6 +20,7 @@ import nl.odelia.dashboard.R
 import nl.odelia.dashboard.data.Bestanden
 import nl.odelia.dashboard.data.GeldOpslag
 import nl.odelia.dashboard.logica.Bank
+import nl.odelia.dashboard.logica.BankAanpassing
 import nl.odelia.dashboard.logica.BankMelding
 import nl.odelia.dashboard.logica.BankWacht
 import nl.odelia.dashboard.logica.BoekSoort
@@ -88,12 +89,14 @@ object BankInbox {
 
         val geld = GeldOpslag.van(context).nu()
         val vandaag = LocalDate.now()
-        val regel = Bank.regelVoor(d, geld, bericht)
+        val ing = BankMelding.ingTekst(titel, tekst)
+        val regel = Bank.regelVoor(d, geld, bericht, ing)
         if (regel != null) {
-            opslag.vervang { Bank.zetGezien(it, merk, tijd) }
-            boek(context, Bank.boeking(GeldBoek.nieuwId(), bericht.soort, bericht.cent, bericht.naam, vandaag, regel.potjeId, regel.categorie))
+            val id = GeldBoek.nieuwId()
+            opslag.vervang { Bank.zetSpoor(Bank.zetGezien(it, merk, tijd), id, ing, regel.sleutel) }
+            boek(context, Bank.boeking(id, bericht.soort, bericht.cent, Bank.naamVoor(regel, bericht), vandaag, regel.potjeId, regel.categorie))
         } else {
-            val wacht = BankWacht(GeldBoek.nieuwId(), bericht.soort, bericht.cent, bericht.naam, vandaag)
+            val wacht = BankWacht(GeldBoek.nieuwId(), bericht.soort, bericht.cent, bericht.naam, vandaag, ing)
             opslag.vervang { x -> Bank.zetGezien(x, merk, tijd).let { it.copy(wachtrij = it.wachtrij + wacht) } }
             vraag(context, wacht, geld)
         }
@@ -110,6 +113,30 @@ object BankInbox {
         }
         boeking?.let { boek(context, it) }
         Meldingen.weg(context, meldingId(wachtId))
+    }
+
+    /** Odelia past een boeking aan in "Alles wat er gebeurde" (naam, potje, soort, en eventueel onthouden). */
+    suspend fun pasAan(
+        context: Context,
+        boekingId: String,
+        naam: String,
+        potjeId: String,
+        categorie: String,
+        onthoud: Boolean,
+    ): BankAanpassing = slot.withLock {
+        val opslag = Bestanden.bank(context)
+        val geldOpslag = GeldOpslag.van(context)
+        val oud = geldOpslag.nu()
+        val uit = Bank.pasAan(opslag.nu(), oud, boekingId, naam, potjeId, categorie, onthoud)
+        if (uit.onthouden) opslag.vervang { it.copy(regels = uit.bank.regels) }
+        // Alleen de boekingen die echt veranderd zijn: zo raakt een boeking die net binnenkwam niet zoek.
+        val vorig = oud.boekingen.associateBy { it.id }
+        val anders = uit.geld.boekingen.filter { it != vorig[it.id] }.associateBy { it.id }
+        if (anders.isNotEmpty()) {
+            Sync.start(context)
+            geldOpslag.wijzig { g -> g.copy(boekingen = g.boekingen.map { anders[it.id] ?: it }) }
+        }
+        uit
     }
 
     /** "Niet boeken": de wachtende betaling weggooien. */
@@ -133,8 +160,7 @@ object BankInbox {
         val nm = NotificationManagerCompat.from(context)
         if (!nm.areNotificationsEnabled()) return
         val id = meldingId(w.id)
-        val tekst = if (w.soort == BoekSoort.In) "Wat voor geld is dit? Tik op een knop. Iets anders: tik hier."
-        else "Uit welk potje? Tik op een knop. Ander potje: tik hier."
+        val tekst = Bank.vraagTekst(w)
         val melding = NotificationCompat.Builder(context, Meldingen.KANAAL_GELD)
             .setSmallIcon(R.drawable.ic_melding)
             .setColor(0xFFD9694F.toInt())

@@ -56,7 +56,7 @@ internal enum class RingSoort(val label: String, val soort: BoekSoort) { Uit("ðŸ
  * [potjeId] = alleen dat potje (bovenaan gekozen), `null` = alle potjes.
  */
 @Composable
-internal fun RingPaneel(data: GeldData, vandaag: LocalDate, potjeId: String?, acties: AppActies, onMelding: (String) -> Unit, onLees: (String) -> Unit) {
+internal fun RingPaneel(data: GeldData, bank: nl.odelia.dashboard.logica.BankData, vandaag: LocalDate, potjeId: String?, acties: AppActies, onMelding: (String) -> Unit, onLees: (String) -> Unit) {
     var ring by remember { mutableStateOf(RingSoort.Uit) }
     var periode by remember { mutableStateOf(GeldPeriode.Maand) }
     var dag by remember { mutableStateOf(vandaag) }
@@ -122,7 +122,7 @@ internal fun RingPaneel(data: GeldData, vandaag: LocalDate, potjeId: String?, ac
             }
         }
     }
-    weg?.let { id -> WegVraag(id, data, acties, onMelding) { weg = null } }
+    weg?.let { id -> BoekingVenster(id, data, bank, acties, onMelding) { weg = null } }
 }
 
 /** Dun balkje onder een categorie: hoeveel procent van het totaal. */

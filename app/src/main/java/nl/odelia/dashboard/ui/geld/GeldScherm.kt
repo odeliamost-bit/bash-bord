@@ -199,7 +199,7 @@ fun GeldScherm(
                         onLogboek = { logboekOpen = !logboekOpen },
                     )
                     if (verdelenOpen) VerdeelPaneel(data, vandaag, acties, onMelding, ::lees, onKlaar = { })
-                    if (logboekOpen) OverzichtPaneel(data, vandaag, acties, onMelding)
+                    if (logboekOpen) OverzichtPaneel(data, staat.bank, vandaag, acties, onMelding)
                     PotjesLijst(data, twee = breed, onKies = { bewerk = it }, onNieuw = { nieuwPotje = true })
                     VasteLastenKaart(data, vandaag, acties)
                     BankKaart(staat, acties, onMelding)
@@ -209,12 +209,12 @@ fun GeldScherm(
                     tabNu == GeldTab.Grafiek -> GrafiekPaneel(data, vandaag, staat, acties)
                     breed -> Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                            RingPaneel(data, vandaag, kijkPotje, acties, onMelding, ::lees)
+                            RingPaneel(data, staat.bank, vandaag, kijkPotje, acties, onMelding, ::lees)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp), content = potjesDeel)
                     }
                     tabNu == GeldTab.Potjes -> Column(verticalArrangement = Arrangement.spacedBy(18.dp), content = potjesDeel)
-                    else -> RingPaneel(data, vandaag, kijkPotje, acties, onMelding, ::lees)
+                    else -> RingPaneel(data, staat.bank, vandaag, kijkPotje, acties, onMelding, ::lees)
                 }
             }
         }

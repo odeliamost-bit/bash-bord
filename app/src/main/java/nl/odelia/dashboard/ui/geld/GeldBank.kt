@@ -38,6 +38,7 @@ internal fun BankWachtKaart(staat: AppStaat, acties: AppActies, onMelding: (Stri
         wachtrij.takeLast(5).reversed().forEach { w ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tekst(Bank.vraagTitel(w), 18.sp, kleur = Bruin)
+                if (w.ingTekst.isNotBlank()) Tekst("🏦 ING: ${w.ingTekst}", 14.sp, dikte = FontWeight.Bold, kleur = BruinZacht)
                 Tekst(
                     (if (w.soort == BoekSoort.In) "Wat voor geld is dit?" else "Uit welk potje?") + " · " + GeldBoek.dagTekst(w.datum, vandaag),
                     14.sp, dikte = FontWeight.ExtraBold, kleur = Grijs,

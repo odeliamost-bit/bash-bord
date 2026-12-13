@@ -74,7 +74,9 @@ jobs:
 
   online:
     needs: bouwen
-    if: github.event_name != 'pull_request'
+    # Alleen vanaf main online zetten. Op een claude/-tak wordt de site wel gebouwd en gecontroleerd
+    # (GitHub Pages weigert andere takken toch: dan werd deze stap rood).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

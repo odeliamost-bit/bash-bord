@@ -163,6 +163,11 @@ interface AppActies {
     fun gooiBankWeg(wachtId: String) {}
     fun vergeetBankRegel(regel: nl.odelia.dashboard.logica.BankRegel) {}
     fun wisBankNietHerkend() {}
+    /**
+     * Boeking aanpassen in "Alles wat er gebeurde": naam, potje, soort. [onthoud] = bij een 🔔-boeking ook de volgende keer zo,
+     * en andere boekingen van dezelfde winkel meteen mee. [klaar] krijgt hoeveel andere boekingen mee veranderden (-1 = niet onthouden).
+     */
+    fun pasBoekingAan(boekingId: String, naam: String, potjeId: String, categorie: String, onthoud: Boolean, klaar: (Int) -> Unit) {}
 
     /** Instellingen aanpassen. Wordt meteen bewaard (alleen op het apparaat) en zet de meldingen opnieuw. */
     fun wijzigInstellingen(wat: (InstellingenData) -> InstellingenData) {}

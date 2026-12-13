@@ -12,11 +12,24 @@ import org.json.JSONObject
 /** Wat er in één bank-melding staat. [soort] is Uit (afschrijving) of In (bijschrijving). */
 data class BankBericht(val soort: BoekSoort, val cent: Long, val naam: String)
 
-/** Onthouden keuze: deze winkel (of afzender) hoort bij dit potje en deze categorie. */
-data class BankRegel(val soort: BoekSoort, val sleutel: String, val naam: String, val potjeId: String, val categorie: String)
+/**
+ * Onthouden keuze: deze winkel (of afzender) hoort bij dit potje en deze categorie.
+ * [beschrijving] = de naam die Odelia zelf typte; die komt dan bij de boeking in plaats van de naam uit de melding.
+ */
+data class BankRegel(
+    val soort: BoekSoort,
+    val sleutel: String,
+    val naam: String,
+    val potjeId: String,
+    val categorie: String,
+    val beschrijving: String? = null,
+)
 
-/** Een betaling die wacht tot Odelia een potje (bij Uit) of een soort inkomen (bij In) kiest. */
-data class BankWacht(val id: String, val soort: BoekSoort, val cent: Long, val naam: String, val datum: LocalDate)
+/** Een betaling die wacht tot Odelia een potje (bij Uit) of een soort inkomen (bij In) kiest. [ingTekst] = wat ING zelf schreef. */
+data class BankWacht(val id: String, val soort: BoekSoort, val cent: Long, val naam: String, val datum: LocalDate, val ingTekst: String = "")
+
+/** Bij elke boeking uit een melding: wat ING schreef, en waaraan de app deze winkel herkent (leeg = niet te herkennen). */
+data class BankSpoor(val boekingId: String, val tekst: String, val sleutel: String)
 
 /** Een melding die al verwerkt is (Android stuurt dezelfde melding soms twee keer). */
 data class BankGezien(val merk: String, val tijd: Long)
@@ -34,7 +47,12 @@ data class BankData(
     val wachtrij: List<BankWacht> = emptyList(),
     val gezien: List<BankGezien> = emptyList(),
     val nietHerkend: List<String> = emptyList(),
+    /** Per 🔔-boeking de tekst van ING (nieuwste achteraan). Alleen op dit apparaat. */
+    val sporen: List<BankSpoor> = emptyList(),
 )
+
+/** Wat er gebeurde na "aanpassen": hoeveel andere boekingen ook zijn aangepast, en of onthouden lukte. */
+data class BankAanpassing(val bank: BankData, val geld: GeldData, val ookAnders: Int, val onthouden: Boolean)
 
 /** Een bank-melding lezen: bedrag, af of bij, en de naam van de winkel of afzender. */
 object BankMelding {
@@ -122,6 +140,38 @@ object BankMelding {
         return n.lowercase().split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
     }
 
+    /** Gewone woorden in een ING-melding. Wat overblijft, zegt iets over de winkel. */
+    private val gewoneWoorden = (
+        woordenIn + woordenUit + listOf(
+            "je", "jij", "jouw", "uw", "u", "de", "het", "een", "is", "er", "zijn", "van", "naar", "bij", "aan", "op", "door", "met",
+            "via", "voor", "om", "in", "uit", "en", "heb", "hebt", "heeft", "rekening", "betaalrekening", "spaarrekening", "betaalpas",
+            "pas", "ing", "eur", "euro", "saldo", "nieuw", "nieuwe", "transactie", "af", "bij", "geld", "nu", "vandaag", "gisteren",
+            "contactloos", "pinbetaling", "pin", "betaal", "bedrag", "geboekt", "boeking", "rek", "nl", "ingb", "iban", "tikkie",
+            "jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec",
+            "januari", "februari", "maart", "april", "juni", "juli", "augustus", "september", "oktober", "november", "december",
+            "ma", "di", "wo", "do", "vr", "za", "zo", "uur", "dan", "lager", "hoger", "melding", "bericht", "betalen", "betaalde",
+            "ontving", "kaart", "debitcard", "creditcard", "mobiel", "apple", "google", "pay", "wallet", "online", "ideal",
+        )
+    ).toSet()
+
+    /**
+     * Herkennen zonder naam: de bijzondere woorden uit de tekst van ING (zonder bedragen, data en gewone woorden).
+     * Zo kan de app een winkel toch onthouden, ook als hij de naam niet vond. Leeg = niks bijzonders (dan niet onthouden).
+     */
+    fun tekstSleutel(ingTekst: String): String {
+        val woorden = ingTekst.lowercase().map { if (it.isLetter()) it else ' ' }.joinToString("").split(' ')
+            .filter { it.length >= 2 && it !in gewoneWoorden && gewoneWoorden.none { g -> g.length >= 6 && it.startsWith(g) } }
+        if (woorden.isEmpty()) return ""
+        return "tekst:" + woorden.take(4).joinToString(" ")
+    }
+
+    /** Waaraan de app deze betaling herkent: de naam als die er is, anders de bijzondere woorden van ING. */
+    fun sleutelVoor(naam: String, ingTekst: String): String = sleutel(naam).ifEmpty { tekstSleutel(ingTekst) }
+
+    /** Wat ING schreef, als één regel: titel — tekst. Een titel die alleen "ING" is, laten we weg. */
+    fun ingTekst(titel: String?, tekst: String?): String =
+        listOfNotNull(titel?.trim()?.takeUnless { it.equals("ING", ignoreCase = true) }, tekst?.trim()).filter { it.isNotEmpty() }.joinToString(" — ").replace(Regex("\\s+"), " ").take(300)
+
     /** Waaraan de app een winkel herkent: de eerste twee woorden, kleine letters, zonder cijfers. Leeg = niet te herkennen. */
     fun sleutel(naam: String): String {
         val woorden = naam.lowercase().map { if (it.isLetter()) it else ' ' }.joinToString("").split(' ').filter { it.isNotEmpty() }
@@ -152,6 +202,7 @@ object BankMelding {
 object Bank {
     private const val GEZIEN_MAX = 40
     private const val NIET_HERKEND_MAX = 5
+    private const val SPOREN_MAX = 300
     private const val DUBBEL_MS = 60_000L
 
     /** Zelfde melding, binnen een minuut nog een keer: dubbel. */
@@ -164,11 +215,69 @@ object Bank {
     fun onthoudNietHerkend(d: BankData, tekst: String): BankData =
         d.copy(nietHerkend = (d.nietHerkend + tekst.take(300)).takeLast(NIET_HERKEND_MAX))
 
-    /** De onthouden keuze voor deze winkel, als het potje nog bestaat. */
-    fun regelVoor(d: BankData, geld: GeldData, bericht: BankBericht): BankRegel? {
-        val s = BankMelding.sleutel(bericht.naam)
+    /** De onthouden keuze voor deze winkel, als het potje nog bestaat. [ingTekst] helpt als de naam niet gevonden is. */
+    fun regelVoor(d: BankData, geld: GeldData, bericht: BankBericht, ingTekst: String = ""): BankRegel? {
+        val s = BankMelding.sleutelVoor(bericht.naam, ingTekst)
         if (s.isEmpty()) return null
         return d.regels.firstOrNull { it.soort == bericht.soort && it.sleutel == s && geld.potje(it.potjeId) != null }
+    }
+
+    /** De naam bij de boeking: wat Odelia zelf typte (als ze dat deed), anders de naam uit de melding. */
+    fun naamVoor(regel: BankRegel, bericht: BankBericht): String = regel.beschrijving?.takeIf { it.isNotBlank() } ?: bericht.naam
+
+    /** Onthoud wat ING schreef bij deze boeking (alleen de laatste [SPOREN_MAX]). */
+    fun zetSpoor(d: BankData, boekingId: String, ingTekst: String, sleutel: String): BankData =
+        if (ingTekst.isBlank()) d
+        else d.copy(sporen = (d.sporen.filterNot { it.boekingId == boekingId } + BankSpoor(boekingId, ingTekst, sleutel)).takeLast(SPOREN_MAX))
+
+    fun spoor(d: BankData, boekingId: String): BankSpoor? = d.sporen.lastOrNull { it.boekingId == boekingId }
+
+    /** Kwam deze boeking uit een ING-melding? */
+    fun uitMelding(b: Boeking): Boolean = b.notitie?.startsWith("🔔") == true
+
+    /** De naam zonder "🔔 " ervoor. */
+    fun losseNaam(b: Boeking): String = b.notitie?.removePrefix("🔔")?.trim().orEmpty()
+
+    /**
+     * Odelia past een boeking aan in "Alles wat er gebeurde": naam, potje en soort.
+     * [onthoud] = ook de volgende keer zo doen, en andere boekingen van dezelfde winkel meteen mee aanpassen.
+     * Onthouden kan alleen als de app weet wat ING schreef (boekingen vanaf versie 0.30) en daar iets bijzonders in staat.
+     */
+    fun pasAan(
+        d: BankData,
+        geld: GeldData,
+        boekingId: String,
+        naam: String,
+        potjeId: String,
+        categorie: String,
+        onthoud: Boolean,
+    ): BankAanpassing {
+        val b = geld.boekingen.firstOrNull { it.id == boekingId } ?: return BankAanpassing(d, geld, 0, false)
+        val schoon = naam.replace(Regex("\\s+"), " ").trim().take(40)
+        val melding = uitMelding(b)
+        val notitie = when {
+            schoon.isEmpty() -> if (melding) "🔔 Onbekend" else null
+            melding -> "🔔 $schoon"
+            else -> schoon
+        }
+        val potje = if (b.soort != BoekSoort.Over && geld.potje(potjeId) != null) potjeId else b.potjeId
+        fun nieuw(x: Boeking) = x.copy(notitie = notitie, potjeId = potje, categorie = if (x.soort == BoekSoort.Over) x.categorie else categorie)
+
+        val sleutel = spoor(d, boekingId)?.sleutel.orEmpty()
+        if (!onthoud || !melding || sleutel.isEmpty() || b.soort == BoekSoort.Over) {
+            return BankAanpassing(d, geld.copy(boekingen = geld.boekingen.map { if (it.id == boekingId) nieuw(it) else it }), 0, false)
+        }
+        val zelfde = d.sporen.filter { it.sleutel == sleutel }.map { it.boekingId }.toSet() + boekingId
+        var anders = 0
+        val boekingen = geld.boekingen.map {
+            if (it.id in zelfde && it.soort == b.soort && uitMelding(it)) {
+                if (it.id != boekingId) anders++
+                nieuw(it)
+            } else it
+        }
+        val regel = BankRegel(b.soort, sleutel, schoon.ifEmpty { losseNaam(b) }, potje, categorie, schoon.ifEmpty { null })
+        val regels = d.regels.filterNot { it.soort == b.soort && it.sleutel == sleutel } + regel
+        return BankAanpassing(d.copy(regels = regels), geld.copy(boekingen = boekingen), anders, true)
     }
 
     /** De boeking die bij Geld komt. "🔔" in de notitie = kwam uit een melding. */
@@ -210,10 +319,12 @@ object Bank {
             if (geld.potje(keuze) == null) return d to null
             keuze to categorieVoor(geld, keuze, w.naam)
         }
-        val sleutel = BankMelding.sleutel(w.naam)
+        val sleutel = BankMelding.sleutelVoor(w.naam, w.ingTekst)
+        // Geen naam gevonden? Dan in de lijst "Onthouden winkels" een stukje van de ING-tekst laten zien.
+        val regelNaam = if (BankMelding.sleutel(w.naam).isEmpty() && w.ingTekst.isNotBlank()) w.ingTekst.take(40) else w.naam
         val regels = if (sleutel.isEmpty()) d.regels
-        else d.regels.filterNot { it.soort == w.soort && it.sleutel == sleutel } + BankRegel(w.soort, sleutel, w.naam, potjeId, categorie)
-        val nieuw = d.copy(regels = regels, wachtrij = d.wachtrij.filterNot { it.id == wachtId })
+        else d.regels.filterNot { it.soort == w.soort && it.sleutel == sleutel } + BankRegel(w.soort, sleutel, regelNaam, potjeId, categorie)
+        val nieuw = zetSpoor(d.copy(regels = regels, wachtrij = d.wachtrij.filterNot { it.id == wachtId }), boekId, w.ingTekst, sleutel)
         return nieuw to boeking(boekId, w.soort, w.cent, w.naam, w.datum, potjeId, categorie)
     }
 
@@ -222,8 +333,19 @@ object Bank {
     fun vergeet(d: BankData, regel: BankRegel): BankData =
         d.copy(regels = d.regels.filterNot { it.soort == regel.soort && it.sleutel == regel.sleutel })
 
-    /** Titel van de vraag-melding: "€ 12,50 bij Albert Heijn" of "€ 100,00 van J. Jansen". */
-    fun vraagTitel(w: BankWacht): String = "${Geld.bedrag(w.cent)} ${if (w.soort == BoekSoort.In) "van" else "bij"} ${w.naam}"
+    /** Titel van de vraag-melding: "€ 12,50 bij Albert Heijn" of "€ 100,00 van J. Jansen". Geen naam: "€ 12,50 betaald". */
+    fun vraagTitel(w: BankWacht): String = when {
+        BankMelding.sleutel(w.naam).isNotEmpty() -> "${Geld.bedrag(w.cent)} ${if (w.soort == BoekSoort.In) "van" else "bij"} ${w.naam}"
+        w.soort == BoekSoort.In -> "${Geld.bedrag(w.cent)} ontvangen"
+        else -> "${Geld.bedrag(w.cent)} betaald"
+    }
+
+    /** Tekst onder de vraag-melding: eerst wat ING schreef, zodat je ziet waar het vandaan komt. */
+    fun vraagTekst(w: BankWacht): String {
+        val vraag = if (w.soort == BoekSoort.In) "Wat voor geld is dit? Tik op een knop. Iets anders: tik hier."
+        else "Uit welk potje? Tik op een knop. Ander potje: tik hier."
+        return if (w.ingTekst.isBlank()) vraag else "ING: ${w.ingTekst}\n$vraag"
+    }
 }
 
 /** "Geld uit meldingen" naar tekst (JSON) en terug. Kapotte stukjes worden overgeslagen. */
@@ -234,6 +356,7 @@ object BankJson {
             d.regels.forEach { r ->
                 put(JSONObject().apply {
                     put("soort", r.soort.name); put("sleutel", r.sleutel); put("naam", r.naam); put("potje", r.potjeId); put("categorie", r.categorie)
+                    r.beschrijving?.let { put("beschrijving", it) }
                 })
             }
         })
@@ -241,11 +364,15 @@ object BankJson {
             d.wachtrij.forEach { w ->
                 put(JSONObject().apply {
                     put("id", w.id); put("soort", w.soort.name); put("cent", w.cent); put("naam", w.naam); put("datum", w.datum.toString())
+                    if (w.ingTekst.isNotEmpty()) put("ing", w.ingTekst)
                 })
             }
         })
         put("gezien", JSONArray().apply { d.gezien.forEach { put(JSONObject().apply { put("merk", it.merk); put("tijd", it.tijd) }) } })
         put("nietHerkend", JSONArray(d.nietHerkend))
+        put("sporen", JSONArray().apply {
+            d.sporen.forEach { put(JSONObject().apply { put("id", it.boekingId); put("tekst", it.tekst); put("sleutel", it.sleutel) }) }
+        })
     }.toString()
 
     fun lees(tekst: String): BankData {
@@ -266,15 +393,18 @@ object BankJson {
         return BankData(
             aan = o.optBoolean("aan"),
             regels = lijst("regels") { x ->
-                BankRegel(BoekSoort.valueOf(x.getString("soort")), x.getString("sleutel"), x.getString("naam"), x.getString("potje"), x.getString("categorie"))
+                BankRegel(BoekSoort.valueOf(x.getString("soort")), x.getString("sleutel"), x.getString("naam"), x.getString("potje"), x.getString("categorie"),
+                    x.optString("beschrijving").ifEmpty { null },
+                )
             },
             wachtrij = lijst("wachtrij") { x ->
                 val cent = x.getLong("cent")
                 require(cent > 0)
-                BankWacht(x.getString("id"), BoekSoort.valueOf(x.getString("soort")), cent, x.getString("naam"), LocalDate.parse(x.getString("datum")))
+                BankWacht(x.getString("id"), BoekSoort.valueOf(x.getString("soort")), cent, x.getString("naam"), LocalDate.parse(x.getString("datum")), x.optString("ing"))
             },
             gezien = lijst("gezien") { x -> BankGezien(x.getString("merk"), x.getLong("tijd")) },
             nietHerkend = o.optJSONArray("nietHerkend")?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).ifEmpty { null } } }.orEmpty(),
+            sporen = lijst("sporen") { x -> BankSpoor(x.getString("id"), x.getString("tekst"), x.optString("sleutel")) },
         )
     }
 }

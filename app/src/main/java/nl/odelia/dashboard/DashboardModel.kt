@@ -216,6 +216,13 @@ class DashboardModel(app: Application) : AndroidViewModel(app), AppActies {
 
     override fun vergeetBankRegel(regel: nl.odelia.dashboard.logica.BankRegel) = bank.wijzig({ nl.odelia.dashboard.logica.Bank.vergeet(it, regel) })
     override fun wisBankNietHerkend() = bank.wijzig({ it.copy(nietHerkend = emptyList()) })
+
+    override fun pasBoekingAan(boekingId: String, naam: String, potjeId: String, categorie: String, onthoud: Boolean, klaar: (Int) -> Unit) {
+        viewModelScope.launch {
+            val uit = nl.odelia.dashboard.meldingen.BankInbox.pasAan(getApplication<Application>(), boekingId, naam, potjeId, categorie, onthoud)
+            klaar(if (uit.onthouden) uit.ookAnders else -1)
+        }
+    }
     override fun wijzigBeleggen(wat: (nl.odelia.dashboard.logica.BeleggenData) -> nl.odelia.dashboard.logica.BeleggenData) = beleggen.wijzig(wat)
 
     // ---- Beleggen (gaat online; het scherm vraagt eerst toestemming) ----
