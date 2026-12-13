@@ -1,0 +1,88 @@
+name: Website (laptop)
+
+# Zet Bash-bord voor de laptop online op GitHub Pages (map web/, zie web/LEESMIJ.md).
+#
+# Beveiliging:
+# - Elk hulpje staat vast op een precieze versie (de lange code achter @).
+# - Alleen "online zetten" mag naar Pages schrijven; de rest mag alleen lezen.
+# - Bij een pull request wordt alleen getest, niks online gezet.
+# - De website praat alleen met de eigen Supabase en (na "ja") Open-Meteo. Dat controleert de stap "Controle".
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "web/**"
+      - "app/src/main/assets/schakelbord.html"
+      - "app/src/main/res/drawable-nodpi/meisje.png"
+      - ".github/workflows/website.yml"
+  pull_request:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Testjes (versleutelen, rekenen, opslaan)
+        run: node --test web/test/*.test.mjs
+
+      - name: Controle — website praat alleen met Supabase en Open-Meteo
+        run: |
+          # fetch/WebSocket/XMLHttpRequest mogen alleen in supabase.js (sync) en delen/weer.js (Open-Meteo na "ja").
+          # (app.js en sw.js mogen alleen eigen bestanden ophalen.)
+          buiten=$(grep -rlE "fetch\(|WebSocket|XMLHttpRequest|sendBeacon|EventSource" web/js web/sw.js \
+            | grep -vE "web/js/(supabase|app)\.js$|web/js/delen/weer\.js$" || true)
+          if [ -n "$buiten" ]; then
+            echo "::error::Netwerkcode buiten supabase.js en weer.js gevonden: $buiten"; exit 1
+          fi
+          if grep -n "fetch(" web/js/app.js | grep -v "fetch('inhoud/vast.json')"; then
+            echo "::error::app.js mag alleen inhoud/vast.json ophalen."; exit 1
+          fi
+          if grep -q "https://" <(grep -n "fetch(" web/js/supabase.js); then
+            echo "::error::supabase.js mag geen vast adres hebben (alleen uit config.js)."; exit 1
+          fi
+          grep -q "connect-src 'self' https://__SUPABASE_HOST__ https://api.open-meteo.com;" web/index.html \
+            || { echo "::error::De lijst met toegestane websites in index.html is veranderd. Pas deze controle bewust mee aan."; exit 1; }
+          # Zelfde lijst met online-onderdelen als de app. Uren, uurloon en cyclus: nooit.
+          grep -q "export const ONLINE = \['geld', 'onthoud', 'leren', 'wensen', 'recepten', 'mensen', 'fotos', 'instellingen', 'advies', 'weer'\];" web/js/supabase.js \
+            || { echo "::error::De lijst met online-onderdelen in supabase.js is veranderd."; exit 1; }
+
+      - name: Website klaarzetten
+        env:
+          # De "anon key" is een openbare sleutel (staat ook in de app): zonder Odelia's login ziet niemand iets (RLS),
+          # en alles is versleuteld met haar geheime zin. De service_role-sleutel komt hier nooit.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: web/maak-site.sh _site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  online:
+    needs: bouwen
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.zet.outputs.page_url }}
+    steps:
+      - id: zet
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
