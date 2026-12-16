@@ -2,7 +2,11 @@ package nl.odelia.dashboard.ui.wensen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -51,6 +55,7 @@ import nl.odelia.dashboard.ui.AppStaat
 import nl.odelia.dashboard.ui.onderdelen.GroteKnop
 import nl.odelia.dashboard.ui.onderdelen.Icoon
 import nl.odelia.dashboard.ui.onderdelen.Icoontjes
+import nl.odelia.dashboard.ui.onderdelen.VensterTotDeRand
 import nl.odelia.dashboard.ui.onderdelen.Invoer
 import nl.odelia.dashboard.ui.onderdelen.Keuze
 import nl.odelia.dashboard.ui.onderdelen.Kopje
@@ -411,49 +416,68 @@ fun WensBewerken(
     var soort by remember(begin) { mutableStateOf(begin.soort) }
     var links by remember(begin) { mutableStateOf(begin.links) }
     var uitleg by remember(begin) { mutableStateOf(begin.beschrijving) }
-    Dialog(onDismissRequest = onSluit, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(
+    Dialog(onDismissRequest = onSluit, properties = VensterTotDeRand) {
+        // Het venster blijft binnen knoppenbalk en toetsenbord.
+        // Tik naast de kaart = dicht, zoals eerst.
+        Box(
             Modifier
-                .padding(16.dp)
-                .widthIn(max = 520.dp)
-                .klei(Kleur.Kaart, RoundedCornerShape(30.dp), Kleur.KaartSchaduw)
-                .verticalScroll(rememberScrollState())
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .fillMaxSize()
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onSluit)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Tekst(if (begin.oud == null) "Nieuwe wens" else "Wens aanpassen", 22.sp, kleur = Bruin)
-            Kopje("✨ Wat wil je?")
-            Invoer(naam, { naam = it }, hint = "Bijv. Glazen mok")
-            Kopje("🗂️ Soort")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                WensSoort.entries.forEach { s -> Keuze("${s.emoji} ${s.label}", soort == s, { soort = s }, achter = kaartKleur(s)) }
-            }
-            Kopje("❤️ Hoe graag wil je het?")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                (1..Wensen.MAX_HARTJES).forEach { i ->
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clickable { hartjes = if (hartjes == i) i - 1 else i }
-                            .semantics { contentDescription = "$i van ${Wensen.MAX_HARTJES} hartjes" },
-                        contentAlignment = Alignment.Center,
-                    ) { Tekst(if (i <= hartjes) "❤️" else "🤍", 28.sp) }
+            Column(
+                Modifier
+                    .widthIn(max = 520.dp)
+                    .klei(Kleur.Kaart, RoundedCornerShape(30.dp), Kleur.KaartSchaduw)
+                    // Tik op de kaart zelf sluit het venster niet.
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                // Alles wat lang kan worden scrolt; Terug en Bewaar staan altijd zichtbaar onderaan.
+                Column(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Tekst(if (begin.oud == null) "Nieuwe wens" else "Wens aanpassen", 22.sp, kleur = Bruin)
+                    Kopje("✨ Wat wil je?")
+                    Invoer(naam, { naam = it }, hint = "Bijv. Glazen mok")
+                    Kopje("🗂️ Soort")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        WensSoort.entries.forEach { s -> Keuze("${s.emoji} ${s.label}", soort == s, { soort = s }, achter = kaartKleur(s)) }
+                    }
+                    Kopje("❤️ Hoe graag wil je het?")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (1..Wensen.MAX_HARTJES).forEach { i ->
+                            Box(
+                                Modifier
+                                    .size(48.dp)
+                                    .clickable { hartjes = if (hartjes == i) i - 1 else i }
+                                    .semantics { contentDescription = "$i van ${Wensen.MAX_HARTJES} hartjes" },
+                                contentAlignment = Alignment.Center,
+                            ) { Tekst(if (i <= hartjes) "❤️" else "🤍", 28.sp) }
+                        }
+                    }
+                    Kopje("🫙 Sparen uit potje (mag leeg)")
+                    Invoer(prijs, { prijs = it }, "Wat kost het? bijv. 25", toetsen = androidx.compose.ui.text.input.KeyboardType.Decimal)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        potjes.forEach { p -> Keuze("${p.emoji} ${p.naam}", potje == p.id, { potje = if (potje == p.id) null else p.id }) }
+                    }
+                    Kopje("🔗 Link (mag leeg)")
+                    Invoer(links, { links = it }, hint = "https://…", regels = 2)
+                    Kopje("📝 Beschrijving (mag leeg)")
+                    Invoer(uitleg, { uitleg = it }, hint = "Bijv. maat, kleur, waarom je het wilt", regels = 3)
+                    if (onWeg != null) ZachteKnop("🗑️ Weghalen", onWeg, Modifier.fillMaxWidth(), kleur = Kleur.KoraalDiep)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ZachteKnop("Terug", onSluit, Modifier.weight(1f))
+                    GroteKnop("Bewaar", { if (naam.isNotBlank()) onBewaar(naam, soort, links, uitleg, hartjes, nl.odelia.dashboard.logica.Geld.leesBedrag(prijs)?.takeIf { it > 0 }, potje) }, Modifier.weight(1f), icoon = Icoontjes.vinkje)
                 }
             }
-            Kopje("🫙 Sparen uit potje (mag leeg)")
-            Invoer(prijs, { prijs = it }, "Wat kost het? bijv. 25", toetsen = androidx.compose.ui.text.input.KeyboardType.Decimal)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                potjes.forEach { p -> Keuze("${p.emoji} ${p.naam}", potje == p.id, { potje = if (potje == p.id) null else p.id }) }
-            }
-            Kopje("🔗 Link (mag leeg)")
-            Invoer(links, { links = it }, hint = "https://…", regels = 2)
-            Kopje("📝 Beschrijving (mag leeg)")
-            Invoer(uitleg, { uitleg = it }, hint = "Bijv. maat, kleur, waarom je het wilt", regels = 3)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ZachteKnop("Terug", onSluit, Modifier.weight(1f))
-                GroteKnop("Bewaar", { if (naam.isNotBlank()) onBewaar(naam, soort, links, uitleg, hartjes, nl.odelia.dashboard.logica.Geld.leesBedrag(prijs)?.takeIf { it > 0 }, potje) }, Modifier.weight(1f), icoon = Icoontjes.vinkje)
-            }
-            if (onWeg != null) ZachteKnop("🗑️ Weghalen", onWeg, Modifier.fillMaxWidth(), kleur = Kleur.KoraalDiep)
         }
     }
 }
