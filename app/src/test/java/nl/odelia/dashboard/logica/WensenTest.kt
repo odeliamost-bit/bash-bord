@@ -85,4 +85,26 @@ class WensenTest {
         assertEquals("Etsy", lijst.first { it.naam == "Patroon: roze draak" }.winkel)
         assertNull(lijst.first { it.naam == "Gordijnbeugel" }.winkel)
     }
+
+    @Test
+    fun lijstjeWordtLosseWensen() {
+        val tekst = "• groene wol\n- glazen mok https://www.voorbeeld.nl/mok?utm_source=x\n\n3. pyjama\nok"
+        val wensen = Wensen.uitLijstje(tekst)
+        assertEquals(listOf("groene wol", "glazen mok", "pyjama"), wensen.map { it.naam })
+        assertEquals(listOf("https://www.voorbeeld.nl/mok"), wensen[1].links)
+        assertTrue(Wensen.uitLijstje("alleen één ding").isEmpty())
+    }
+
+    @Test
+    fun zoekenInNaamBeschrijvingEnWinkel() {
+        val mok = wens("Glazen mok", WensSoort.Huis, "bol.com").copy(beschrijving = "voor thee")
+        val wol = wens("Groene wol", WensSoort.Haken, null)
+        val lijst = listOf(mok, wol)
+        assertEquals(listOf(mok), Wensen.zoek(lijst, "MOK"))
+        assertEquals(listOf(mok), Wensen.zoek(lijst, "thee"))
+        assertEquals(listOf(mok), Wensen.zoek(lijst, "bol"))
+        assertEquals(listOf(wol), Wensen.zoek(lijst, "groen wol"))
+        assertEquals(lijst, Wensen.zoek(lijst, "  "))
+        assertTrue(Wensen.zoek(lijst, "fiets").isEmpty())
+    }
 }
