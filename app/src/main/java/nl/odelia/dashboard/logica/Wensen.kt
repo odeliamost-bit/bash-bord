@@ -123,6 +123,25 @@ object Wensen {
         return NieuweWens(naam, links, links.firstNotNullOfOrNull { winkel(it) })
     }
 
+    /**
+     * Een geplakt lijstje (bijv. tekst uit een foto via Google Lens) → één wens per regel.
+     * Bolletjes, nummers en hokjes vallen weg (zoals bij Onthoud, `Lijstje`). Leeg bij minder dan 2 regels.
+     */
+    fun uitLijstje(tekst: String): List<NieuweWens> {
+        val regels = Lijstje.regels(tekst)
+        return if (regels.size < 2) emptyList() else regels.map { uitTekst(it) }.filter { it.naam != null }
+    }
+
+    /** Zoeken in naam, beschrijving, winkel en soort. Geen hoofdletter-verschil; leeg = alles. */
+    fun zoek(lijst: List<Wens>, woord: String): List<Wens> {
+        val stukjes = woord.trim().lowercase().split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        if (stukjes.isEmpty()) return lijst
+        return lijst.filter { w ->
+            val alles = listOfNotNull(w.naam, w.beschrijving, w.winkel, w.soort.label).joinToString(" ").lowercase()
+            stukjes.all { it in alles }
+        }
+    }
+
     /** Tik op de hartjes: 0 → 1 → 2 → 3 → 0. */
     fun volgendHartje(hartjes: Int): Int = (hartjes.coerceIn(0, MAX_HARTJES) + 1) % (MAX_HARTJES + 1)
 
