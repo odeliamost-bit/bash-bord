@@ -100,6 +100,7 @@ fun main(args: Array<String>) {
     val wens = Scherm.Wensen(nl.odelia.dashboard.ui.wensen.WensenBegin(venster = nl.odelia.dashboard.ui.wensen.WensVenster()))
     teken("37-wens-nieuw", 411, 870) { DashboardApp(geld, geen, beginScherm = wens) }
     teken("37b-wens-toetsenbord", 411, 520) { DashboardApp(geld, geen, beginScherm = wens) }
+    teken("38-wensen-lijst", 411, 1500) { DashboardApp(geld, geen, beginScherm = Scherm.Wensen()) }
 }
 
 /** Verzonnen geld voor de plaatjes: een paar maanden boodschappen, lekkers en loon. */
