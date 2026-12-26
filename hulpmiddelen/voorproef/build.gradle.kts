@@ -22,8 +22,8 @@ sourceSets.main {
     kotlin.srcDir(app.resolve("java"))
     // Alleen de rekenregels en de Compose-schermen; de rest bestaat alleen op Android.
     kotlin.exclude(
-        "**/MainActivity.kt", "**/Voorlezer.kt", "**/Tekenvlak.kt", "**/PoortKaart.kt", "**/Voorbeelden.kt", "**/DashboardModel.kt", "**/Acties.kt",
-        "**/data/**", "**/meldingen/**", "**/widget/**", "**/online/**",
+        "**/MainActivity.kt", "**/Voorlezer.kt", "**/Tekenvlak.kt", "**/PoortKaart.kt", "**/StickerKaart.kt", "**/Voorbeelden.kt", "**/DashboardModel.kt", "**/Acties.kt",
+        "**/data/**", "**/meldingen/**", "**/widget/**", "**/online/**", "**/nfc/**",
     )
 }
 sourceSets.test {

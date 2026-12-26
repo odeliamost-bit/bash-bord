@@ -80,6 +80,7 @@ fun InstellingenScherm(
                 InstTab.Instellingen -> {
                     SyncKaart(staat.sync, acties)
                     PrivacyKaart()
+                    StickerKaart()
                     PoortKaart(acties)
                     LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)
