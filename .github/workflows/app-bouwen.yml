@@ -110,7 +110,8 @@ jobs:
           "$aapt2" dump permissions "$apk" | tee rechten.txt
           # Alleen deze toestemmingen mogen erin. Iets nieuws (camera, contacten …)? Dan stopt de bouw.
           # Locatie: alleen voor de poort-check (bouwnacht 2, gevraagd door Odelia, standaard uit, data/Locatie.kt).
-          toegestaan="ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED INTERNET ACCESS_NETWORK_STATE WAKE_LOCK FOREGROUND_SERVICE DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+          # NFC: alleen voor de klok-sticker (gevraagd door Odelia, dec 2026, map nfc/).
+          toegestaan="NFC ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED INTERNET ACCESS_NETWORK_STATE WAKE_LOCK FOREGROUND_SERVICE DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
           for recht in $(grep "uses-permission" rechten.txt | sed -E "s/.*name='([^']*)'.*/\1/"); do
             kort="${recht##*.}"
             if ! echo " $toegestaan " | grep -q " $kort "; then

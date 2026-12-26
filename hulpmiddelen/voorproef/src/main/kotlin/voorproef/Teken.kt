@@ -96,6 +96,16 @@ fun main(args: Array<String>) {
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
     teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
+
+    // Klok-sticker (dec 2026)
+    fun sticker(naam: String, b: nl.odelia.dashboard.logica.StickerBericht) = teken(naam, 411, 870) { nl.odelia.dashboard.ui.sticker.StickerBerichtScherm(b, {}, {}) }
+    sticker("50-sticker-in", nl.odelia.dashboard.logica.StickerBericht(true, "Ingeklokt om 7:45", "Fijne werkdag!"))
+    sticker("51-sticker-uit", nl.odelia.dashboard.logica.StickerBericht(false, "Uitgeklokt om 15:45", "Vandaag 7¼ uur gewerkt"))
+    teken("52-sticker-kaart", 411, 1100) {
+        androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(16f))) {
+            nl.odelia.dashboard.ui.sticker.StickerStand.entries.take(6).forEach { nl.odelia.dashboard.ui.sticker.StickerKaartInhoud(it, {}, {}, {}, {}) }
+        }
+    }
 }
 
 /** Verzonnen geld voor de plaatjes: een paar maanden boodschappen, lekkers en loon. */
