@@ -59,7 +59,9 @@ class StickerTik : ComponentActivity() {
 
     private fun lees(intent: Intent) {
         val uitGeschiedenis = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        val echt = intent.action == NfcAdapter.ACTION_NDEF_DISCOVERED && intent.data?.path == Sticker.PAD
+        // Android stuurt bij een echte sticker altijd de sticker zelf mee. Zonder = een andere app die het probeert.
+        val echt = intent.action == NfcAdapter.ACTION_NDEF_DISCOVERED && intent.data?.path == Sticker.PAD &&
+            intent.hasExtra(NfcAdapter.EXTRA_TAG)
         if (uitGeschiedenis || !echt) {
             finish()
             return
