@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import nl.odelia.dashboard.Acties
 import nl.odelia.dashboard.data.Bestanden
 import nl.odelia.dashboard.data.Opslag
-import nl.odelia.dashboard.logica.Cyclus
 import nl.odelia.dashboard.logica.DagSoort
 import nl.odelia.dashboard.logica.Instellingen
 
@@ -99,17 +98,10 @@ class Ontvanger : BroadcastReceiver() {
                 scherm = "urenmail",
             )
 
-            Planner.CYCLUS -> {
-                val c = Bestanden.cyclus(context).nu()
-                val vandaag = LocalDate.now()
-                if (c.seintje && Cyclus.seintjeDag(c.stand(vandaag), vandaag) == vandaag) {
-                    Meldingen.toon(
-                        context, Meldingen.ID_CYCLUS, Meldingen.KANAAL_CYCLUS,
-                        "Neem verband mee", "Over ongeveer 2 dagen word je misschien ongesteld.",
-                        scherm = "cyclus", geheim = true,
-                    )
-                }
-            }
+            // Planner.CYCLUS en WEGGEVEEGD: niks extra's, Planner.plan hierna geeft hem of zet hem terug.
+            CyclusMelding.OKE -> CyclusMelding.oke(context)
+            CyclusMelding.PROEF_OKE -> Meldingen.weg(context, Meldingen.ID_CYCLUS_PROEF)
+            CyclusMelding.PROEF_WEGGEVEEGD -> CyclusMelding.proef(context, stil = true)
 
             Planner.SEINTJE -> {
                 val id = intent.getStringExtra(Planner.EXTRA_ID) ?: return

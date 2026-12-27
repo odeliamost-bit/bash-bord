@@ -80,11 +80,14 @@ object Cyclus {
         )
     }
 
-    /** Dag voor het seintje, of `null` als die al voorbij is of ze al ongesteld is. */
-    fun seintjeDag(stand: CyclusStand, vandaag: LocalDate): LocalDate? {
-        val volgende = stand.volgende ?: return null
-        if (stand.ongesteld) return null
-        val dag = volgende.minusDays(SEINTJE_DAGEN)
-        return if (dag.isBefore(vandaag)) null else dag
+    /**
+     * De verwachte dag waar het eerstvolgende seintje bij hoort: vandaag of later.
+     * Is de verwachte dag voorbij zonder dat ze iets tikte (vergeten)? Dan telt de app
+     * gewoon een cyclus door, zodat het seintje niet voor altijd wegblijft.
+     */
+    fun verwachtVanaf(stand: CyclusStand, vandaag: LocalDate): LocalDate? {
+        var dag = stand.volgende ?: return null
+        while (dag.isBefore(vandaag)) dag = dag.plusDays(stand.lengte.toLong())
+        return dag
     }
 }
