@@ -37,11 +37,12 @@ import nl.odelia.dashboard.ui.onderdelen.Invoer
 import nl.odelia.dashboard.ui.onderdelen.Tekst
 import nl.odelia.dashboard.ui.onderdelen.TerugBalk
 import nl.odelia.dashboard.ui.onderdelen.ZachteKnop
+import nl.odelia.dashboard.ui.onderdelen.NaamVeld
 import nl.odelia.dashboard.ui.onderdelen.klei
 import nl.odelia.dashboard.ui.theme.Kleur
 import nl.odelia.dashboard.ui.thuis.datumTekst
 
-/** De urenmail voor Kim: bekijken, opmerking toevoegen en als nieuwe mail in Gmail zetten. */
+/** De urenmail: bekijken, opmerking toevoegen en als nieuwe mail in Gmail zetten. */
 @Composable
 fun UrenmailScherm(
     staat: AppStaat,
@@ -52,9 +53,10 @@ fun UrenmailScherm(
     modifier: Modifier = Modifier,
 ) {
     var opmerking by remember { mutableStateOf("") }
+    val naar = staat.instellingen.urenNaar
     val maandag = Urenmail.maandag(staat.nu.toLocalDate())
     val dagen = Uren.werkweek(staat.perioden, staat.soorten, maandag, staat.nu)
-    val tekst = Urenmail.tekst(dagen, opmerking)
+    val tekst = Urenmail.tekst(dagen, opmerking, naar)
     val leeg = dagen.count { it.soort == DagSoort.Leeg }
     val klembord = LocalClipboardManager.current
 
@@ -83,7 +85,15 @@ fun UrenmailScherm(
                 }
             }
 
-            Invoer(opmerking, onWijzig = { opmerking = it }, hint = "Opmerking voor Kim (mag leeg)", regels = 2)
+            // Alleen vragen zolang er nog geen naam is; veranderen kan bij Instellingen.
+            if (naar.isEmpty()) {
+                NaamVeld("Naar wie gaat de urenmail?", "Voornaam", naar) { n ->
+                    acties.wijzigInstellingen { it.copy(urenNaar = n) }
+                    onMelding("Bewaard ✓ Veranderen kan bij Instellingen.")
+                }
+            }
+
+            Invoer(opmerking, onWijzig = { opmerking = it }, hint = "${Urenmail.opmerkingHint(naar)} (mag leeg)", regels = 2)
 
             // Voorbeeld van de mail
             Column(
@@ -123,7 +133,7 @@ fun UrenmailScherm(
             ) {
                 Tekst("ℹ️ Zo werkt het", 15.sp, kleur = Kleur.InktZacht)
                 Tekst(
-                    "Gmail opent een nieuwe mail met deze tekst. Kies zelf Kim en druk zelf op versturen. " +
+                    "Gmail opent een nieuwe mail met deze tekst. Kies zelf naar wie hij gaat en druk zelf op versturen. " +
                         "Antwoorden in de draad \"Urenregistratie\" kan nog niet.",
                     14.sp, dikte = FontWeight.Bold, kleur = Kleur.InktGrijs,
                 )

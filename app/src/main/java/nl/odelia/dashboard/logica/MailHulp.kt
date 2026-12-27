@@ -14,7 +14,7 @@ object MailHulp {
     val onderwerpen = listOf(
         Onderwerp("ziek", "🤒", "Ziek melden"),
         Onderwerp("leraar", "🎒", "Vraag aan leraar"),
-        Onderwerp("uren", "⏰", "Uren naar Kim"),
+        Onderwerp("uren", "⏰", "Uren doorgeven"),
         Onderwerp("anders", "💬", "Iets anders"),
     )
 
@@ -23,7 +23,7 @@ object MailHulp {
         Toon("gewoon", "😊", "Gewoon"),
     )
 
-    const val NAAM_LANG = "Odelia van der Most"
+    /** Naam onder een mail. Voor een officiële mail kan Odelia zelf haar hele naam invullen ([InstellingenData.volleNaam]). */
     const val NAAM_KORT = "Odelia"
 
     /** Tekst voor "Iets anders" zolang je nog niks getypt of ingesproken hebt. */
@@ -31,19 +31,22 @@ object MailHulp {
 
     private fun officieel(id: String) = id != "gewoon"
 
-    /** "Beste meneer/mevrouw," of "Hoi," — Kim krijgt altijd "Hoi Kim,". */
-    fun aanhef(onderwerp: String, toon: String): String = when {
-        onderwerp == "uren" -> "Hoi Kim,"
+    /** "Beste meneer/mevrouw," of "Hoi,". De urenmail begint altijd met "Hallo" en de ingevulde naam. */
+    fun aanhef(onderwerp: String, toon: String, urenNaar: String = ""): String = when {
+        onderwerp == "uren" -> Urenmail.aanhef(urenNaar)
         officieel(toon) -> "Beste meneer/mevrouw,"
         else -> "Hoi,"
     }
 
-    fun groet(onderwerp: String, toon: String, korter: Boolean = false): String = when {
-        onderwerp == "uren" -> "Met hartelijke groet,\n$NAAM_LANG"
-        korter && officieel(toon) -> "Groet,\n$NAAM_LANG"
-        korter -> "Groetjes,\n$NAAM_KORT"
-        officieel(toon) -> "Met vriendelijke groet,\n$NAAM_LANG"
-        else -> "Groetjes,\n$NAAM_KORT"
+    fun groet(onderwerp: String, toon: String, korter: Boolean = false, volleNaam: String = ""): String {
+        val lang = volleNaam.trim().ifEmpty { NAAM_KORT }
+        return when {
+            onderwerp == "uren" -> "Met hartelijke groet,\n$lang"
+            korter && officieel(toon) -> "Groet,\n$lang"
+            korter -> "Groetjes,\n$NAAM_KORT"
+            officieel(toon) -> "Met vriendelijke groet,\n$lang"
+            else -> "Groetjes,\n$NAAM_KORT"
+        }
     }
 
     /** De middenstukken van de vaste mails: [lang, korter]. */
@@ -78,21 +81,30 @@ object MailHulp {
     /**
      * Het concept bij een onderwerp en toon.
      * [eigen] = wat Odelia zelf typte of insprak: dat wordt het middenstuk, met aanhef en groet eromheen.
-     * [urenTekst] = de echte urenmail (Urenmail.tekst met [eigen] als opmerking), voor "Uren naar Kim".
+     * [urenTekst] = de echte urenmail (Urenmail.tekst met [eigen] als opmerking), voor "Uren doorgeven".
+     * [urenNaar] en [volleNaam] = de namen die Odelia zelf invulde (Instellingen).
      */
-    fun concept(onderwerp: String, toon: String, korter: Boolean = false, eigen: String = "", urenTekst: String? = null): Concept {
+    fun concept(
+        onderwerp: String,
+        toon: String,
+        korter: Boolean = false,
+        eigen: String = "",
+        urenTekst: String? = null,
+        urenNaar: String = "",
+        volleNaam: String = "",
+    ): Concept {
         val eigenTekst = eigen.trim()
         val regel = onderwerpRegels[onderwerp] ?: onderwerpVan(eigenTekst)
         if (onderwerp == "uren") {
-            // De echte urenmail (met tabel). Je eigen tekst is dan de opmerking voor Kim.
+            // De echte urenmail (met tabel). Je eigen tekst is dan de opmerking.
             val midden = listOf("Hier de uren van afgelopen week.", eigenTekst).filter { it.isNotEmpty() }.joinToString("\n")
-            return Concept(regel, urenTekst ?: opbouw(aanhef("uren", toon), midden, groet("uren", toon)))
+            return Concept(regel, urenTekst ?: opbouw(aanhef("uren", toon, urenNaar), midden, groet("uren", toon, volleNaam = volleNaam)))
         }
         if (eigenTekst.isNotEmpty()) {
-            return Concept(regel, opbouw(aanhef(onderwerp, toon), eigenTekst, groet(onderwerp, toon, korter)))
+            return Concept(regel, opbouw(aanhef(onderwerp, toon), eigenTekst, groet(onderwerp, toon, korter, volleNaam)))
         }
         val midden = middens[onderwerp]?.get(toon) ?: return Concept(regel, ANDERS_UITLEG)
-        return Concept(regel, opbouw(aanhef(onderwerp, toon), midden[if (korter) 1 else 0], groet(onderwerp, toon, korter)))
+        return Concept(regel, opbouw(aanhef(onderwerp, toon), midden[if (korter) 1 else 0], groet(onderwerp, toon, korter, volleNaam)))
     }
 
     /** Is dit concept nog maar uitleg (dus nog geen echte mail)? */

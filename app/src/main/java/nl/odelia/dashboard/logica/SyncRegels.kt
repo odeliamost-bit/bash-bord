@@ -12,7 +12,7 @@ object SyncRegels {
     /**
      * Alleen deze onderdelen mogen online (gekozen door Odelia, okt 2026; advies en weer erbij in nov 2026).
      * Alles gaat versleuteld online (zie [Versleutel]).
-     * Instellingen: zonder grote tekst en tegels (die blijven per apparaat).
+     * Instellingen: zonder grote tekst, tegels en namen (die blijven per apparaat).
      * Uren, uurloon en cyclus gaan NOOIT online. Mail-hulp en Thuis bewaren zelf niets.
      * Supabase controleert dezelfde lijst (zie `supabase/kompas.sql`).
      */

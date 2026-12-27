@@ -18,7 +18,7 @@ class GeldTest {
         Potje("vrij", "Vrije geld", "👛", procent = 20, startCent = 10_00),
         Potje("nood", "Noodpot", "🛟", procent = 20, echteRekening = true),
         Potje("spaar", "Spaarpot", "🐷", procent = 20, echteRekening = true),
-        Potje("kerk", "Goede doelen/kerk", "⛪", procent = 10),
+        Potje("kerk", "Goede doelen", "🎗️", procent = 10),
     )
 
     private fun uit(cent: Long, cat: String, dag: LocalDate = zaterdag, potje: String = "vrij") =

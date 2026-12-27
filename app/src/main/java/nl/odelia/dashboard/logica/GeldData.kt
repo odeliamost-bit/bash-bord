@@ -44,10 +44,10 @@ object GeldStart {
         Potje("inv", "Investeren", "📈", procent = 30, echteRekening = true, rekening = GIRO),
         Potje("spaar", "Spaarpot", "🐷", procent = 20, echteRekening = true, rekening = ING_SPAAR),
         Potje("nood", "Noodpot", "🛟", procent = 20),
-        Potje("kerk", "Goede doelen/kerk", "⛪", procent = 10),
+        Potje("kerk", "Goede doelen", "🎗️", procent = 10),
     )
 
-    val tags = listOf("Online shoppen", "School", "Merge Mansion")
+    val tags = listOf("Online shoppen", "School", "Spelletjes")
 }
 
 /** Uitgaven van één dag, voor de lijst "Wat heb ik gekocht?". */

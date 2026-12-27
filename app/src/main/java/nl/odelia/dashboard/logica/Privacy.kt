@@ -13,7 +13,7 @@ object Privacy {
         Regel("🎓", "Leren", "leren" in SyncRegels.ONLINE),
         Regel("🎁", "Wensen", "wensen" in SyncRegels.ONLINE),
         Regel("🍲", "Recepten", "recepten" in SyncRegels.ONLINE),
-        Regel("⚙️", "Instellingen", "instellingen" in SyncRegels.ONLINE, "zonder grote tekst en tegels"),
+        Regel("⚙️", "Instellingen", "instellingen" in SyncRegels.ONLINE, "zonder grote tekst, tegels en namen"),
         Regel("💡", "Advies (⭐)", "advies" in SyncRegels.ONLINE),
         Regel("⛵", "Zeilweer (plek)", "weer" in SyncRegels.ONLINE),
         Regel("✉️", "Mail-hulp", false, "bewaart niets"),

@@ -35,7 +35,7 @@ object Voorbeeld {
             Onthoud(tekst = "Verslag inleveren", wie = "Dhr. Jansen", wat = "Inleveren", groep = "School", wanneer = maandag.plusDays(7)),
             Onthoud(tekst = "Tandarts bellen", wat = "Bellen", groep = "Thuis", waar = "voor 17:00", wanneer = maandag.plusDays(4)),
             Onthoud(tekst = "Formulier stage", wie = "Mevr. Bakker", wat = "Maken", groep = "School", wanneer = maandag.plusDays(10)),
-            Onthoud(tekst = "Vrije dag doorgeven", wie = "Kim", wat = "Mailen", groep = "Werk"),
+            Onthoud(tekst = "Vrije dag doorgeven", wie = "Sam", wat = "Mailen", groep = "Werk"),
         )
         return AppStaat(KlokStaat.maak(perioden, emptyMap(), nu), perioden, emptyMap(), onthoud)
     }

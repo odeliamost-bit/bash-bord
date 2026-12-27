@@ -42,6 +42,20 @@ class InstellingenDataTest {
 
 class InstellingenGedeeldTest {
     @Test
+    fun namenBlijvenOpHetApparaat() {
+        val telefoon = InstellingenData(urenNaar = "Sam", volleNaam = "Sam de Vries")
+        assertEquals(telefoon, InstellingenJson.lees(InstellingenJson.schrijf(telefoon)))
+        val online = InstellingenJson.schrijfGedeeld(telefoon)
+        assertFalse(online.contains("Sam"))
+        assertFalse(online.contains("urenNaar"))
+        // Iets van een ander apparaat overnemen: de namen hier blijven staan.
+        val terug = InstellingenJson.neemGedeeld(telefoon, InstellingenJson.schrijfGedeeld(InstellingenData(weekdoel = 30f)))
+        assertEquals("Sam", terug.urenNaar)
+        assertEquals("Sam de Vries", terug.volleNaam)
+        assertEquals("Sam de Vries", InstellingenData.schoneNaam("  Sam \n de  Vries "))
+    }
+
+    @Test
     fun groteTekstEnTegelsBlijvenPerApparaat() {
         val telefoon = InstellingenData(groteTekst = true, tegels = listOf(TegelSoort.Week), weekdoel = 30f, verborgenMenu = setOf("Cyclus"))
         val tablet = InstellingenData(groteTekst = false, tegels = listOf(TegelSoort.Leren, TegelSoort.Boeken))

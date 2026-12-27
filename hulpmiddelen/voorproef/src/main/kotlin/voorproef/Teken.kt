@@ -95,6 +95,9 @@ fun main(args: Array<String>) {
     teken("33-geld-tablet", 1280, 800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
+    val metNamen = staat.copy(instellingen = staat.instellingen.copy(urenNaar = "Sam", volleNaam = "Sam de Vries"))
+    teken("37-urenmail-met-naam", 411, 1300) { DashboardApp(metNamen, geen, beginScherm = Scherm.Urenmail) }
+    teken("37b-instellingen", 411, 3400) { DashboardApp(metNamen, geen, beginScherm = Scherm.Instellingen) }
     teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
 }
 

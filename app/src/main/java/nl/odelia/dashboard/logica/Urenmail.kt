@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.temporal.IsoFields
 import java.util.Locale
 
-/** De wekelijkse urenmail aan Kim (Randstad). De app zet alleen een concept klaar; versturen doet Odelia zelf. */
+/** De wekelijkse urenmail. De naam van wie hem krijgt vult Odelia zelf in ([InstellingenData.urenNaar]). De app zet alleen een concept klaar; versturen doet Odelia zelf. */
 object Urenmail {
     const val ONDERWERP = "Urenregistratie"
 
@@ -15,8 +15,17 @@ object Urenmail {
         return if (vandaag.dayOfWeek >= DayOfWeek.FRIDAY) dezeWeek else dezeWeek.minusWeeks(1)
     }
 
-    fun tekst(dagen: List<Werkdag>, opmerking: String): String = buildString {
-        appendLine("Hallo Kim,")
+    /** "Urenmail", of met de ingevulde naam erbij: "Urenmail voor Sam". */
+    fun titel(naar: String): String = if (naar.isBlank()) "Urenmail" else "Urenmail voor ${naar.trim()}"
+
+    /** "Hallo Sam,", of gewoon "Hallo," als er nog geen naam is ingevuld. */
+    fun aanhef(naar: String): String = if (naar.isBlank()) "Hallo," else "Hallo ${naar.trim()},"
+
+    /** Hint bij het opmerking-vakje. */
+    fun opmerkingHint(naar: String): String = if (naar.isBlank()) "Opmerking" else "Opmerking voor ${naar.trim()}"
+
+    fun tekst(dagen: List<Werkdag>, opmerking: String, naar: String = ""): String = buildString {
+        appendLine(aanhef(naar))
         appendLine()
         val week = dagen.firstOrNull()?.datum?.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
         appendLine(if (week != null) "Hierbij mijn gewerkte uren van week $week:" else "Hierbij mijn gewerkte uren:")

@@ -36,6 +36,10 @@ data class InstellingenData(
     val tegels: List<TegelSoort> = emptyList(),
     /** Namen van menu-plekken die verborgen zijn (bijv. "Zeilweer"). */
     val verborgenMenu: Set<String> = emptySet(),
+    /** Naam van wie de urenmail krijgt. Vult Odelia zelf in; staat nooit in de code en gaat niet online. */
+    val urenNaar: String = "",
+    /** Naam onder een officiële mail. Vult Odelia zelf in; staat nooit in de code en gaat niet online. */
+    val volleNaam: String = "",
 ) {
     fun wisselTegel(t: TegelSoort) = copy(tegels = if (t in tegels) tegels - t else tegels + t)
 
@@ -50,6 +54,11 @@ data class InstellingenData(
     fun wisselMenu(naam: String) = copy(verborgenMenu = if (naam in verborgenMenu) verborgenMenu - naam else verborgenMenu + naam)
 
     companion object {
+        const val MAX_NAAM = 60
+
+        /** Eén nette regel: geen dubbele spaties of nieuwe regels, niet te lang. */
+        fun schoneNaam(t: String): String = t.trim().replace(Regex("\\s+"), " ").take(MAX_NAAM).trim()
+
         const val MIN_WEEKDOEL = 1f
         const val MAX_WEEKDOEL = 60f
         /** Stapjes van 5 minuten bij de tijden. */
@@ -78,22 +87,27 @@ object InstellingenJson {
         .put("deadlineSeintje", d.deadlineSeintje)
         .put("tegels", JSONArray(d.tegels.map { it.name }))
         .put("verborgenMenu", JSONArray(d.verborgenMenu.sorted()))
+        .put("urenNaar", d.urenNaar)
+        .put("volleNaam", d.volleNaam)
         .toString()
 
     /**
-     * Voor de sync: alles behalve grote tekst en tegels.
-     * Die twee blijven per apparaat (gekozen door Odelia: tablet andere tegels dan telefoon).
+     * Voor de sync: alles behalve grote tekst, tegels en de twee namen.
+     * Grote tekst en tegels blijven per apparaat (gekozen door Odelia: tablet andere tegels dan telefoon).
+     * De namen gaan nooit online (de urenmail hoort bij de uren).
      */
     fun schrijfGedeeld(d: InstellingenData): String =
         JSONObject(schrijf(d)).apply {
             remove("groteTekst")
             remove("tegels")
+            remove("urenNaar")
+            remove("volleNaam")
         }.toString()
 
-    /** Instellingen van een ander apparaat overnemen, maar grote tekst en tegels van dit apparaat houden. */
+    /** Instellingen van een ander apparaat overnemen, maar grote tekst, tegels en namen van dit apparaat houden. */
     fun neemGedeeld(hier: InstellingenData, tekst: String): InstellingenData {
         JSONObject(tekst) // kapot? dan een fout, en verandert er niks
-        return lees(tekst).copy(groteTekst = hier.groteTekst, tegels = hier.tegels)
+        return lees(tekst).copy(groteTekst = hier.groteTekst, tegels = hier.tegels, urenNaar = hier.urenNaar, volleNaam = hier.volleNaam)
     }
 
     fun lees(tekst: String): InstellingenData {
@@ -129,6 +143,8 @@ object InstellingenJson {
             deadlineSeintje = x.optBoolean("deadlineSeintje", s.deadlineSeintje),
             tegels = tegels,
             verborgenMenu = menu,
+            urenNaar = InstellingenData.schoneNaam(x.optString("urenNaar", "")),
+            volleNaam = InstellingenData.schoneNaam(x.optString("volleNaam", "")),
         )
     }
 }
