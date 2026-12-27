@@ -34,7 +34,7 @@ button{font-family:inherit;cursor:pointer}
 <span style="font-size: 46px; line-height: 1;" aria-hidden="true">💰</span>
 <div style="flex-grow: 1;">
 <div style="font-size: 16px; font-weight: 800; opacity: 0.95;">Totaal</div>
-<div style="font-size: 34px; font-weight: 900; line-height: 1.05;">€ 4.251,72</div>
+<div style="font-size: 34px; font-weight: 900; line-height: 1.05;">€ 1.400,00</div>
 </div>
 <button aria-label="Voorlezen" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#FFFFFF"></path></svg>
@@ -262,14 +262,14 @@ button{font-family:inherit;cursor:pointer}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: props.startTab || 'pot', addOpen: !!props.startAdd, period: 'week', kind: 'uit', cat: 'lekkers', amt: 5, amtStr: '5,00', note: '', verdeelOpen: !!props.startVerdeel, vAmtStr: '1.000,00', vAmt: 1000, vDone: false, pcts: { 'Investeren': 30, 'Vrije geld': 20, 'Noodpot': 20, 'Spaarpot': 20, 'Goede doelen/kerk': 10 }, from: 'Vrije geld', when: 'vandaag', calOpen: !!props.startCal, tag: {}, extra: { lekkers: 0, abo: 0, bood: 0 } };
+this.state = { tab: props.startTab || 'pot', addOpen: !!props.startAdd, period: 'week', kind: 'uit', cat: 'lekkers', amt: 5, amtStr: '5,00', note: '', verdeelOpen: !!props.startVerdeel, vAmtStr: '1.000,00', vAmt: 1000, vDone: false, pcts: { 'Investeren': 30, 'Vrije geld': 20, 'Noodpot': 20, 'Spaarpot': 20, 'Goede doelen': 10 }, from: 'Vrije geld', when: 'vandaag', calOpen: !!props.startCal, tag: {}, extra: { lekkers: 0, abo: 0, bood: 0 } };
 }
 renderVals() {
 var self = this;
 var s = this.state;
 function eur(n) { return n.toFixed(2).replace('.', ','); }
-var FIX = [{ emo: '🩺', label: 'Zorg', amt: 180 }, { emo: '📱', label: 'Vaste lasten', amt: 41.3 }];
-var SPL = [{ emo: '📈', label: 'Investeren', pct: 30, color: '#8E9CF0' }, { emo: '👛', label: 'Vrije geld', pct: 20, color: '#F6CF5A' }, { emo: '🛟', label: 'Noodpot', pct: 20, color: '#F49A8E' }, { emo: '🐷', label: 'Spaarpot', pct: 20, color: '#F7A8C4' }, { emo: '⛪', label: 'Goede doelen/kerk', pct: 10, color: '#B9A3F0' }];
+var FIX = [{ emo: '🩺', label: 'Zorg', amt: 100 }, { emo: '📱', label: 'Vaste lasten', amt: 25 }];
+var SPL = [{ emo: '📈', label: 'Investeren', pct: 30, color: '#8E9CF0' }, { emo: '👛', label: 'Vrije geld', pct: 20, color: '#F6CF5A' }, { emo: '🛟', label: 'Noodpot', pct: 20, color: '#F49A8E' }, { emo: '🐷', label: 'Spaarpot', pct: 20, color: '#F7A8C4' }, { emo: '⛪', label: 'Goede doelen', pct: 10, color: '#B9A3F0' }];
 var fixSum = FIX.reduce(function (t, f) { return t + f.amt; }, 0);
 var rest = Math.max((s.vAmt || 0) - fixSum, 0);
 var vFixed = FIX.map(function (f) { return { emo: f.emo, label: f.label, amount: eur(f.amt) }; });
@@ -282,14 +282,14 @@ var on = s.tab === t.id;
 return Object.assign({}, t, { on: on ? 'true' : 'false', bg: on ? 'linear-gradient(160deg, #F4A58B, #D9694F)' : 'transparent', ink: on ? '#FFFFFF' : '#7A4A38', shadow: on ? 'inset 0 3px 0 rgba(255,255,255,0.4), 0 4px 10px rgba(217,105,79,0.35)' : 'none', pick: function () { self.setState({ tab: t.id }); } });
 });
 var pots = [
-{ emo: '💜', label: 'Inkomsten', sub: '', amount: '130', bg: '#F3E6FB' },
-{ emo: '✈️', label: 'Vakantie en lidmaatschap', sub: '', amount: '485,26', bg: '#DCE7F2' },
-{ emo: '🌿', label: 'Homeopathie', sub: '', amount: '324', bg: '#E3EDDF' },
-{ emo: '📱', label: 'Vaste lasten', sub: '€ 25 per maand', amount: '22,30', bg: '#FBE0E8' },
-{ emo: '🩺', label: 'Zorg', sub: '€ 100 per maand', amount: '1.790,96', bg: '#FDE6DA' },
-{ emo: '🍬', label: 'Snoep/lekkers', sub: '€ 30', amount: '50,69', bg: '#FBD9E3' },
-{ emo: '👛', label: 'Vrije geld 20%', sub: 'kleding, uitjes', amount: '645,48', bg: '#FBEBC4' },
-{ emo: '📈', label: 'Investeren 30%', sub: '', amount: '434,58', bg: '#FFF1B8' }
+{ emo: '💜', label: 'Inkomsten', sub: '', amount: '100', bg: '#F3E6FB' },
+{ emo: '✈️', label: 'Vakantie', sub: '', amount: '200', bg: '#DCE7F2' },
+{ emo: '🌿', label: 'Planten', sub: '', amount: '100', bg: '#E3EDDF' },
+{ emo: '📱', label: 'Vaste lasten', sub: '€ 25 per maand', amount: '50', bg: '#FBE0E8' },
+{ emo: '🩺', label: 'Zorg', sub: '€ 100 per maand', amount: '200', bg: '#FDE6DA' },
+{ emo: '🍬', label: 'Snoep/lekkers', sub: '€ 30', amount: '50', bg: '#FBD9E3' },
+{ emo: '👛', label: 'Vrije geld 20%', sub: 'kleding, uitjes', amount: '300', bg: '#FBEBC4' },
+{ emo: '📈', label: 'Investeren 30%', sub: '', amount: '400', bg: '#FFF1B8' }
 ];
 var base = { dag: [0, 0, 0], week: [13.06, 10, 5.77], maand: [42.5, 22.3, 61.2] };
 var b = base[s.period];
@@ -324,7 +324,7 @@ var CU = [
 { id: 'cadeau', label: 'Cadeaus', emo: '🎁', color: '#A9C99A' },
 { id: 'uitje', label: 'Uitjes', emo: '⛵', color: '#8EC5F5' },
 { id: 'hand', label: 'Handwerk', emo: '🧶', color: '#F7B7AE' },
-{ id: 'kerk', label: 'Kerk/goed doel', emo: '⛪', color: '#D2BDF0' },
+{ id: 'kerk', label: 'Goed doel', emo: '⛪', color: '#D2BDF0' },
 { id: 'wens', label: 'Wensenlijst', emo: '✨', color: '#F7DA8A' },
 { id: 'ov', label: 'Vervoer', emo: '🚆', color: '#9AA8F0' },
 { id: 'plant', label: 'Planten', emo: '🪴', color: '#B9DDB0' },
@@ -368,18 +368,18 @@ var whens = [{ id: 'vandaag', top: '24-10' }, { id: 'gisteren', top: '23-10' }, 
 var on = s.when === d.id;
 return { top: d.top, label: d.name || d.id, on: on ? 'true' : 'false', bg: on ? '#6FAE84' : '#FFFFFF', ink: on ? '#FFFFFF' : '#5A4D4A', pick: function () { self.setState({ when: d.id }); } };
 });
-var tags = ['Online shoppen', 'School', 'Merge Mansion'].map(function (t) {
+var tags = ['Online shoppen', 'School', 'Spelletjes'].map(function (t) {
 var on = !!s.tag[t];
 return { label: t, on: on ? 'true' : 'false', bg: on ? '#6FAE84' : 'transparent', ink: on ? '#FFFFFF' : '#3F7A58', pick: function () { var n = Object.assign({}, s.tag); n[t] = !n[t]; self.setState({ tag: n }); } };
 });
 var mk = function (arr, key) { return arr.map(function (v) { var on = s[key] === v; return { label: v, on: on ? 'true' : 'false', ring: on ? '#D9694F' : 'transparent', pick: function () { var o = {}; o[key] = v; self.setState(o); } }; }); };
 var trans = [
 { day: 'woensdag 21 okt' },
-{ emo: '🍦', bg: '#DCEBFB', where: 'Ah', label: 'Lekkers', pot: 'Vrije geld', amount: '10,56' },
+{ emo: '🍦', bg: '#DCEBFB', where: 'Supermarkt', label: 'Lekkers', pot: 'Vrije geld', amount: '10,56' },
 { emo: '🧾', bg: '#EDE6FB', where: 'Google Play tegoed', label: 'Abonnement', pot: 'Vrije geld', amount: '10,00' },
 { day: 'dinsdag 20 okt' },
-{ emo: '🍦', bg: '#DCEBFB', where: 'Cargill lekkers', label: 'Lekkers', pot: 'Vrije geld', amount: '2,50' },
-{ emo: '🧺', bg: '#E3F1E7', where: 'Lidl', label: 'Boodschappen', pot: 'Vrije geld', amount: '5,77' }
+{ emo: '🍦', bg: '#DCEBFB', where: 'Bakker', label: 'Lekkers', pot: 'Vrije geld', amount: '2,50' },
+{ emo: '🧺', bg: '#E3F1E7', where: 'Markt', label: 'Boodschappen', pot: 'Vrije geld', amount: '5,77' }
 ];
 if (s.added && s.added.length) { trans = [{ day: 'vandaag' }].concat(s.added, trans); }
 trans = trans.map(function (t) { return Object.assign({ isDay: !!t.day, isItem: !t.day }, t); });

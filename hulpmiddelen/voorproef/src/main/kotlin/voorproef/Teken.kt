@@ -29,7 +29,7 @@ import nl.odelia.dashboard.logica.GeldData
 import nl.odelia.dashboard.logica.GeldStart
 import org.jetbrains.skia.EncodedImageFormat
 
-// Nothing Phone (1): 1080 px breed, dichtheid 2.625 → 411 dp
+// Telefoon: 1080 px breed, dichtheid 2.625 → 411 dp
 private const val DICHT = 2.625f
 
 fun main(args: Array<String>) {
