@@ -1,4 +1,4 @@
-# Eerst doen (op de laptop van je broer)
+# Eerst doen (op de laptop)
 
 Ik heb deze stappen niet zelf op jullie laptop getest. Loopt iets vast? Vraag het gerust.
 
