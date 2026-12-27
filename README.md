@@ -18,7 +18,7 @@ Een nieuwe versie? Gewoon dezelfde link opnieuw openen.
 
 Elke app heeft een handtekening. Is die bij een nieuwe versie anders, dan wil Android hem niet bijwerken.
 Dan moet je de oude app eerst verwijderen, en dan zijn je **gegevens weg** (uren, afspraken).
-Daarom zet je één keer een vaste handtekening klaar. Dit doet je broer op de laptop.
+Daarom zet je één keer een vaste handtekening klaar. Dit doe je op de laptop.
 
 1. Open in Android Studio de **Terminal** (onderaan, of *View › Tool Windows › Terminal*).
 2. Typ:
