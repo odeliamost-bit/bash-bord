@@ -103,7 +103,7 @@ De kleine bestanden (zoals `GeldGekocht`) tonen alleen een andere stand van een 
 
 **Hoofdscherm-kaart bovenaan:** "Goedemorgen, Odelia!" met haar eigen meisje-plaatje links (hoofd steekt boven de kaartrand uit) en rechtsonder haar eigen plantje (zie Gemaakte keuzes). Haar plaatje staat in `plaatjes/`. Het plantje en de achtergrond in het ontwerp komen uit een voorbeeld van internet; voor de echte app is een eigen plaatje nodig.
 
-`plaatjes/mijn-wensen.png` is een overzicht van al haar wensen.
+Het overzicht van al haar wensen (`mijn-wensen.png`) staat niet in git, maar in de projectbestanden (`prive-uit-github/`).
 
 ## Gemaakte keuzes
 

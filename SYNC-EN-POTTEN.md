@@ -6,7 +6,7 @@ Voor Claude Code. Zet dit stuk in `CLAUDE.md` (onder "Gemaakte keuzes") en volg 
 
 **Wat Odelia wil:** iets één keer invullen, en het staat op al haar apparaten. Nooit twee keer invullen.
 
-**Apparaten:** Nothing Phone (1) en Android-tablet. Later misschien ook de laptop.
+**Apparaten:** telefoon en tablet. Later misschien ook de laptop.
 
 **Hoe:**
 - Backend: **Cloudflare Workers + D1** (stond al als plan in `CLAUDE.md`). Mag kritisch bekeken worden; leg andere opties eenvoudig uit.
@@ -29,31 +29,12 @@ In `CLAUDE.md` staat: "Uren en afspraken gaan nooit online." Met sync gaan ze w�
 3. Daarna de andere schermen één voor één.
 4. Knop in instellingen: "Nu syncen" + wanneer de laatste sync was.
 
-## 2. Potjes: echte bedragen (gekozen door Odelia)
+## 2. Potjes
 
-De bedragen in `logica/GeldData.kt` (`GeldStart.potjes`) kloppen niet. Vervang ze door:
-
-**Stap 1: eerst vaste bedragen**
-
-| Potje | Bedrag |
-|---|---|
-| Vaste lasten 📱 | € 25,00 (verzonnen) |
-| Zorg 🩺 | € 100,00 (verzonnen) |
-| Snoep/lekkers 🍬 | € 30,00 (verzonnen) |
-
-**Stap 2: de rest in procenten**
-
-| Potje | Procent | Echte rekening |
-|---|---|---|
-| Vrije geld 👛 | 20% | – |
-| Investeren 📈 | 30% | Giro-rekening |
-| Goede doelen/kerk ⛪ | 10% | – |
-| Noodpot 🛟 | 20% | – |
-| Spaarpot 🐷 | 20% | ING-spaarrekening |
-
-Samen 100%.
+De beginpotjes staan in `logica/GeldData.kt` (`GeldStart.potjes`), met verzonnen bedragen.
+De echte verdeling staat niet in git, maar in `prive.uitleg` (onderwerp `geld`).
 
 **Regels:**
+- Eerst de vaste bedragen, dan de rest in procenten (samen 100%).
 - Saldo blijft staan. Geen reset per maand.
-- Spaarpot en Investeren zijn echte rekeningen; de rest zijn virtuele potjes.
-- Pas ook `GeldTest.kt` aan op de nieuwe bedragen.
+- Een potje kan bij een echte rekening horen; de rest zijn virtuele potjes.

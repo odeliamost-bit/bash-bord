@@ -18,7 +18,7 @@ Gratis, van developer.android.com/studio. Daar zit alles in om een Android-app t
 Open het één keer en laat het de eerste downloads afmaken (duurt even).
 
 ## 4. 🔌 Telefoon klaarzetten
-Op de Nothing Phone:
+Op je telefoon:
 1. Instellingen › Over telefoon › tik **7 keer** op "Buildnummer".
 2. Instellingen › Systeem › Ontwikkelaarsopties › zet **USB-foutopsporing** aan.
 3. Telefoon met een USB-kabel aan de laptop. Tik "Toestaan".

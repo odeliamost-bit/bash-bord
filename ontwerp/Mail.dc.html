@@ -89,15 +89,15 @@ var s = this.state;
 var T = [
 { id: 'ziek', emo: '🤒', label: 'Ziek melden' },
 { id: 'leraar', emo: '🎒', label: 'Vraag aan leraar' },
-{ id: 'uren', emo: '⏰', label: 'Uren naar Kim' },
+{ id: 'uren', emo: '⏰', label: 'Uren doorgeven' },
 { id: 'anders', emo: '💬', label: 'Iets anders' }
 ];
 var topics = T.map(function (t) { var on = s.topic === t.id; return Object.assign({}, t, { on: on ? 'true' : 'false', ring: on ? '#D9694F' : 'transparent', pick: function () { self.setState({ topic: t.id, tone: null }); } }); });
 var tones = [{ id: 'officieel', emo: '👔', label: 'Officieel' }, { id: 'gewoon', emo: '😊', label: 'Gewoon' }].map(function (t) { var on = s.tone === t.id; return Object.assign({}, t, { on: on ? 'true' : 'false', ring: on ? '#D9694F' : 'transparent', pick: function () { self.setState({ tone: t.id }); } }); });
 var M = {
-ziek: { subject: 'Ziekmelding', officieel: 'Beste meneer/mevrouw,\n\nHierbij meld ik mij vandaag ziek. Ik laat het weten zodra ik weer beter ben.\n\nMet vriendelijke groet,\nOdelia van der Most', gewoon: 'Hoi,\n\nIk ben vandaag helaas ziek. Ik laat weten wanneer ik weer beter ben.\n\nGroetjes,\nOdelia' },
-leraar: { subject: 'Vraag over de opdracht', officieel: 'Beste meneer Jansen,\n\nIk heb een vraag over de opdracht. Kunt u mij uitleggen wat er precies bedoeld wordt?\n\nAlvast bedankt.\n\nMet vriendelijke groet,\nOdelia van der Most', gewoon: 'Hoi meneer Jansen,\n\nIk snap de opdracht nog niet helemaal. Kunt u het nog een keer uitleggen?\n\nDank u wel!\nOdelia' },
-uren: { subject: 'Re: Urenregistratie', officieel: 'Hoi Kim,\n\nHier de uren van afgelopen week.\n\nMet hartelijke groet,\nOdelia van der Most', gewoon: 'Hoi Kim,\n\nHier de uren van afgelopen week.\n\nMet hartelijke groet,\nOdelia van der Most' },
+ziek: { subject: 'Ziekmelding', officieel: 'Beste meneer/mevrouw,\n\nHierbij meld ik mij vandaag ziek. Ik laat het weten zodra ik weer beter ben.\n\nMet vriendelijke groet,\nOdelia', gewoon: 'Hoi,\n\nIk ben vandaag helaas ziek. Ik laat weten wanneer ik weer beter ben.\n\nGroetjes,\nOdelia' },
+leraar: { subject: 'Vraag over de opdracht', officieel: 'Beste meneer Jansen,\n\nIk heb een vraag over de opdracht. Kunt u mij uitleggen wat er precies bedoeld wordt?\n\nAlvast bedankt.\n\nMet vriendelijke groet,\nOdelia', gewoon: 'Hoi meneer Jansen,\n\nIk snap de opdracht nog niet helemaal. Kunt u het nog een keer uitleggen?\n\nDank u wel!\nOdelia' },
+uren: { subject: 'Re: Urenregistratie', officieel: 'Hallo,\n\nHier de uren van afgelopen week.\n\nMet hartelijke groet,\nOdelia', gewoon: 'Hallo,\n\nHier de uren van afgelopen week.\n\nMet hartelijke groet,\nOdelia' },
 anders: { subject: '...', officieel: 'Vertel me in het typveld of met 🎤 waar je mail over gaat. Dan schrijf ik hem voor je.', gewoon: 'Vertel me in het typveld of met 🎤 waar je mail over gaat. Dan schrijf ik hem voor je.' }
 };
 var m = M[s.topic];

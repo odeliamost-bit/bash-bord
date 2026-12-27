@@ -128,18 +128,18 @@ var s = this.state;
 var P = [
 { id: 'jansen', group: 'school', init: 'J', short: 'Dhr. Jansen', name: 'Dhr. Jansen', role: 'leraar Nederlands', color: 'linear-gradient(160deg, #F6B3C8, #DE7FA1)' },
 { id: 'boer', group: 'school', init: 'B', short: 'Mevr. de Boer', name: 'Mevr. de Boer', role: 'mentor', color: 'linear-gradient(160deg, #D2BDF0, #A88AD8)' },
-{ id: 'kim', group: 'werk', init: 'K', short: 'Kim', name: 'Kim', role: 'Randstad', color: 'linear-gradient(160deg, #AFCBEA, #7FA5D2)' },
-{ id: 'team', group: 'werk', init: 'T', short: 'Teamleider', name: 'Teamleider', role: 'Cargill', color: 'linear-gradient(160deg, #A8D6B4, #6FAE84)' },
-{ id: 'huisarts', group: 'thuis', init: 'H', short: 'Huisarts', name: 'Huisarts', role: 'dokter', color: 'linear-gradient(160deg, #F8C29C, #E9956A)' }
+{ id: 'sam', group: 'werk', init: 'S', short: 'Sam', name: 'Sam', role: 'administratie', color: 'linear-gradient(160deg, #AFCBEA, #7FA5D2)' },
+{ id: 'team', group: 'werk', init: 'T', short: 'Teamleider', name: 'Teamleider', role: 'werk', color: 'linear-gradient(160deg, #A8D6B4, #6FAE84)' },
+{ id: 'huisarts', group: 'thuis', init: 'B', short: 'Buurvrouw', name: 'Buurvrouw', role: 'naast ons', color: 'linear-gradient(160deg, #F8C29C, #E9956A)' }
 ];
 var D = [
 { id: 'd1', who: 'jansen', what: 'Verslag inleveren', said: 'di 20 okt', due: 'ma 26', soon: true },
 { id: 'd2', who: 'jansen', what: 'Boek meenemen', said: 'di 20 okt', due: 'do 29', soon: false },
 { id: 'd3', who: 'jansen', what: 'Mail sturen over toets', said: 'ma 12 okt', due: 'klaar', soon: false },
 { id: 'd4', who: 'boer', what: 'Gesprek plannen', said: 'wo 21 okt', due: 'vr 30', soon: false },
-{ id: 'd5', who: 'kim', what: 'Uren sturen', said: 'elke week', due: 'vr', soon: true },
+{ id: 'd5', who: 'sam', what: 'Uren sturen', said: 'elke week', due: 'vr', soon: true },
 { id: 'd6', who: 'team', what: 'Vrije dag doorgeven', said: 'do 22 okt', due: '1 nov', soon: false },
-{ id: 'd7', who: 'huisarts', what: 'Bloed laten prikken', said: 'ma 19 okt', due: 'ma 2 nov', soon: false }
+{ id: 'd7', who: 'huisarts', what: 'Planten water geven', said: 'ma 19 okt', due: 'ma 2 nov', soon: false }
 ];
 var byId = {}; P.forEach(function (p) { byId[p.id] = p; });
 var groups = [{ id: 'school', label: '🎒 School' }, { id: 'werk', label: '🏭 Werk' }, { id: 'thuis', label: '🏠 Thuis' }].map(function (g) {
@@ -159,7 +159,7 @@ return { what: d.what, said: d.said, due: done ? 'klaar' : d.due, done: done ? '
 });
 var q = (s.query || '').toLowerCase().trim();
 var hits = q ? D.filter(function (d) { var p = byId[d.who]; return (d.what + ' ' + p.name + ' ' + p.role).toLowerCase().indexOf(q) >= 0; }).map(function (d) { var p = byId[d.who]; return { init: p.init, color: p.color, what: d.what, who: p.name, when: 'gezegd op ' + d.said }; }) : [];
-var tries = ['verslag', 'Kim', 'boek'].map(function (t) { return { label: t, pick: function () { self.setState({ query: t }); } }; });
+var tries = ['verslag', 'Sam', 'boek'].map(function (t) { return { label: t, pick: function () { self.setState({ query: t }); } }; });
 return {
 query: s.query,
 onQuery: function (e) { self.setState({ query: e.target.value }); },
