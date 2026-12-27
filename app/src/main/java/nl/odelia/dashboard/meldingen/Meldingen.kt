@@ -17,7 +17,9 @@ object Meldingen {
     const val KANAAL_ONTHOUD = "onthoud"
     const val KANAAL_OCHTEND = "ochtend"
     const val KANAAL_URENMAIL = "urenmail"
-    const val KANAAL_CYCLUS = "cyclus"
+    /** Nieuw kanaal (dec 2026): het oude kwam stil binnen, en een kanaal kan achteraf niet veranderen. */
+    const val KANAAL_CYCLUS = "cyclus2"
+    private const val KANAAL_CYCLUS_OUD = "cyclus"
     const val KANAAL_GELD = "geld"
     const val KANAAL_POTJE = "potje"
     /** Uitklokken: met zoempje (trillen) en geluidje (bouwnacht 2). Eigen kanaal, want een kanaal kan achteraf niet veranderen. */
@@ -28,6 +30,7 @@ object Meldingen {
     const val ID_OCHTEND = 2
     const val ID_URENMAIL = 3
     const val ID_CYCLUS = 4
+    const val ID_CYCLUS_PROEF = 5
     const val ID_VANGNET = 6
     /** Potje onder nul: 500 + iets per potje. */
     const val ID_POTJE_MIN = 500
@@ -43,7 +46,7 @@ object Meldingen {
                 NotificationChannel(KANAAL_KLOK, "In- en uitklokken", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_ONTHOUD, "Onthoud: seintje de dag ervoor", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_URENMAIL, "Urenmail klaar", NotificationManager.IMPORTANCE_HIGH),
-                NotificationChannel(KANAAL_CYCLUS, "Cyclus: seintje 2 dagen ervoor", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(KANAAL_CYCLUS, "Cyclus: seintje 2 dagen ervoor", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_GELD, "Geld: in welk potje? (uit een ING-melding)", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(KANAAL_POTJE, "Geld: potje onder nul", NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(KANAAL_UITKLOK, "Uitklokken (zoempje + geluid)", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -58,6 +61,7 @@ object Meldingen {
         )
         // Ochtendmelding is weg (8 dec 2026): ook het kanaal uit de Android-instellingen halen.
         nm.deleteNotificationChannel(KANAAL_OCHTEND)
+        nm.deleteNotificationChannel(KANAAL_CYCLUS_OUD)
     }
 
     /** Tik op de melding: open de app (eventueel op een bepaald scherm). */
@@ -79,6 +83,10 @@ object Meldingen {
         knop: Pair<String, PendingIntent>? = null,
         /** Op een vergrendeld scherm alleen "Dashboard" laten zien, niet de tekst. */
         geheim: Boolean = false,
+        /** Zonder geluid of trillen (bijv. als hij terugkomt na wegvegen). */
+        stil: Boolean = false,
+        /** Melding blijft staan, ook na een tik. Dit sein gaat af als hij toch wordt weggeveegd. */
+        blijft: PendingIntent? = null,
     ) {
         val nm = NotificationManagerCompat.from(context)
         if (!nm.areNotificationsEnabled()) return
@@ -89,7 +97,10 @@ object Meldingen {
             .setContentText(tekst)
             .setStyle(NotificationCompat.BigTextStyle().bigText(tekst))
             .setContentIntent(openApp(context, scherm, id))
-            .setAutoCancel(true)
+            .setAutoCancel(blijft == null)
+            .setOngoing(blijft != null)
+            .setDeleteIntent(blijft)
+            .setSilent(stil)
             .apply { knop?.let { addAction(0, it.first, it.second) } }
             .apply { if (geheim) setVisibility(NotificationCompat.VISIBILITY_PRIVATE) }
             .build()

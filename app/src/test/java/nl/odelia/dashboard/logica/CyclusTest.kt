@@ -90,12 +90,13 @@ class CyclusTest {
     }
 
     @Test
-    fun seintje_tweeDagenErvoor() {
-        val s = Cyclus.stand(listOf(b(d(10, 1))), d(10, 10))
-        assertEquals(d(10, 27), Cyclus.seintjeDag(s, d(10, 10)))
-        val laat = Cyclus.stand(listOf(b(d(10, 1))), d(10, 28))
-        assertNull(Cyclus.seintjeDag(laat, d(10, 28)))
-        val bezig = Cyclus.stand(listOf(b(d(10, 1))), d(10, 2))
-        assertNull(Cyclus.seintjeDag(bezig, d(10, 2)))
+    fun verwachtVanaf_teltDoorAlsZeVergatTeTikken() {
+        val bl = listOf(b(d(9, 1)))
+        fun verwacht(dag: LocalDate) = Cyclus.verwachtVanaf(Cyclus.stand(bl, dag), dag)
+        assertEquals(d(9, 29), verwacht(d(9, 10)))
+        assertEquals(d(9, 29), verwacht(d(9, 29)))
+        // Voorbij en niks getikt: een cyclus verder.
+        assertEquals(d(10, 27), verwacht(d(9, 30)))
+        assertNull(Cyclus.verwachtVanaf(Cyclus.stand(emptyList(), d(9, 1)), d(9, 1)))
     }
 }

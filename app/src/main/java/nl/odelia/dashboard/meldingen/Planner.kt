@@ -86,7 +86,8 @@ object Planner {
             }
 
         // Cyclus: seintje 2 dagen voor de verwachte dag ("Neem verband mee").
-        val cyclus = Bestanden.cyclus(context).nu().seintjeOm(nu)
+        // Is het moment net geweest? Dan geeft bijwerken hem meteen, in plaats van de wekker weg te gooien.
+        val cyclus = CyclusMelding.bijwerken(context, nu)
         if (cyclus != null) zet(context, CYCLUS, 5, cyclus) else stop(context, CYCLUS, 5)
     }
 

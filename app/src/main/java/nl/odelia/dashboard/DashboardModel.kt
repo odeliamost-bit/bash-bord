@@ -163,6 +163,21 @@ class DashboardModel(app: Application) : AndroidViewModel(app), AppActies {
     override fun wijzigCyclus(wat: (CyclusData) -> CyclusData) =
         cyclus.wijzig(wat) { Planner.plan(getApplication<Application>()) }
 
+    override fun probeerCyclusMelding(): Boolean {
+        val app = getApplication<Application>()
+        if (nl.odelia.dashboard.meldingen.CyclusMelding.proef(app)) return true
+        try {
+            app.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, app.packageName)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (_: Exception) {
+            // Instellingen openen lukt niet: het berichtje in de app zegt wat ze kan doen.
+        }
+        return false
+    }
+
     override fun wijzigWensen(wat: (WensenData) -> WensenData) = wensen.wijzig(wat)
     override fun wijzigInstellingen(wat: (InstellingenData) -> InstellingenData) =
         instellingen.wijzig(wat) { Acties.naWijziging(getApplication<Application>()) }

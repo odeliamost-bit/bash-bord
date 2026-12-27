@@ -114,6 +114,8 @@ interface AppActies {
 
     /** Cyclus aanpassen. Alleen op de telefoon (niet in de back-up), gaat nooit online. Zet ook het seintje opnieuw. */
     fun wijzigCyclus(wat: (CyclusData) -> CyclusData) {}
+    /** Voorbeeld van het cyclus-seintje laten zien. Geeft `false` als meldingen uit staan (dan gaan de instellingen open). */
+    fun probeerCyclusMelding(): Boolean = false
 
     /** Wensen aanpassen. Wordt meteen op de telefoon bewaard. Gaat nooit online. */
     fun wijzigWensen(wat: (WensenData) -> WensenData) {}

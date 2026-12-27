@@ -3,6 +3,7 @@ package nl.odelia.dashboard.ui.cyclus
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -198,6 +199,15 @@ fun CyclusScherm(
                 onMelding(if (aan) "Seintje staat aan" else "Seintje staat uit")
             }
 
+            if (data.seintje) {
+                ProefKnop {
+                    onMelding(
+                        if (acties.probeerCyclusMelding()) "Kijk bovenaan je scherm. Daar staat de melding."
+                        else "Meldingen staan uit. Zet ze aan bij Dashboard.",
+                    )
+                }
+            }
+
             Tekst(
                 "🔒 Dit blijft alleen op je telefoon. Het is een schatting, geen medisch advies.",
                 14.sp, Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -388,9 +398,29 @@ private fun SeintjeKnop(aan: Boolean, onClick: () -> Unit) {
         )
         Column(Modifier.weight(1f)) {
             Tekst("Seintje 2 dagen ervoor", 18.sp, kleur = Color(0xFF2F5E43))
-            Tekst("\"Neem verband mee\"", 14.sp, dikte = FontWeight.Bold, kleur = Color(0xFF4F7A5E))
+            Tekst("\"Neem verband mee\" · blijft staan tot je op Oké tikt", 14.sp, dikte = FontWeight.Bold, kleur = Color(0xFF4F7A5E))
         }
         Schakelaar(aan)
+    }
+}
+
+/** Laat de melding meteen zien, zodat ze kan kijken of hij werkt. */
+@Composable
+private fun ProefKnop(onClick: () -> Unit) {
+    val vorm = RoundedCornerShape(26.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .klei(Kleur.Kaart, vorm, Kleur.KaartSchaduw, hoogte = 8.dp)
+            .clip(vorm)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Tekst("🔔", 26.sp)
+        Tekst("Probeer de melding", 18.sp, kleur = Bruin)
     }
 }
 
