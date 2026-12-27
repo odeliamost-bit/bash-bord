@@ -30,6 +30,9 @@ import nl.odelia.dashboard.data.ReceptenOpslag
 import nl.odelia.dashboard.logica.InstellingenJson
 import nl.odelia.dashboard.logica.WensenJson
 import nl.odelia.dashboard.logica.LoginLink
+import nl.odelia.dashboard.logica.OpenWensen
+import nl.odelia.dashboard.logica.WensenData
+import nl.odelia.dashboard.data.JsonOpslag
 import nl.odelia.dashboard.logica.SyncRegels
 import nl.odelia.dashboard.logica.SyncRegels.Stand
 import nl.odelia.dashboard.logica.SyncRegels.Stap
@@ -66,6 +69,8 @@ object Sync {
     private val standen = mutableMapOf<String, Stand>()
     private val wachtrij = mutableMapOf<String, Job>()
     private var logboek: (String) -> Unit = {}
+    private lateinit var wensenOpslag: JsonOpslag<WensenData>
+    private val lijstjeSlot = Mutex()
 
     @Volatile private var aan = false
     @Volatile private var generatie = 0
@@ -99,6 +104,7 @@ object Sync {
         opslag.naOnthoud = { lokaalVeranderd("onthoud") }
 
         val wensen = Bestanden.wensen(app)
+        wensenOpslag = wensen
         delen["wensen"] = Deel(wensen::alsTekst, { t -> JSONObject(t); wensen.vervang { WensenJson.lees(t) } })
         wensen.naWijziging = { lokaalVeranderd("wensen") }
 
@@ -127,7 +133,7 @@ object Sync {
         PlekOpslag.naWijziging = { lokaalVeranderd("weer") }
 
         logboek = { t -> Bestanden.log(app, "☁️", t) }
-        _staat.value = SyncStaat(kan = supabase != null, email = sessie?.email, zinNodig = sessie != null && sleutel == null)
+        _staat.value = SyncStaat(kan = supabase != null, email = sessie?.email, zinNodig = sessie != null && sleutel == null, lijstje = lijstjeAan())
     }
 
     /** App komt in beeld: alles bijwerken en de realtime-verbinding openen. */
@@ -209,6 +215,14 @@ object Sync {
 
     fun logUit() = bezig {
         val oud = sessie ?: return@bezig
+        // De open lijst voor Lijstje ook weghalen: uitgelogd kan de knop niet meer bediend worden.
+        val open = lijstjeAan() && try {
+            lijstjeSlot.withLock { supabase!!.wisOpenWensen(geldigeSessie()!!) }
+            onthoudLijstje(false)
+            false
+        } catch (_: Exception) {
+            true
+        }
         verbreek()
         sessie = null
         File(map, SESSIE).delete()
@@ -218,7 +232,11 @@ object Sync {
             standen.clear()
             bewaarStanden()
         }
-        _staat.value = SyncStaat(kan = true, bericht = "👋 Uitgelogd. Alles staat nog op dit apparaat.")
+        _staat.value = SyncStaat(
+            kan = true, lijstje = open,
+            bericht = if (open) "👋 Uitgelogd. De open wensenlijst voor Lijstje kon ik niet weghalen: log later weer in en zet de knop uit."
+            else "👋 Uitgelogd. Alles staat nog op dit apparaat.",
+        )
         try {
             supabase!!.logUit(oud)
         } catch (_: Exception) {
@@ -258,7 +276,10 @@ object Sync {
                 wachtrij[naam]?.cancel()
                 wachtrij[naam] = werk.launch {
                     delay(1_500)
-                    probeer { bijwerken(naam) }
+                    probeer {
+                        bijwerken(naam)
+                        if (naam == "wensen") lijstjeBijwerken()
+                    }
                 }
             }
         }
@@ -266,6 +287,7 @@ object Sync {
 
     private suspend fun allesBijwerken() = probeer {
         for (naam in delen.keys) bijwerken(naam)
+        lijstjeBijwerken()
     }
 
     private suspend fun probeer(wat: suspend () -> Unit) {
@@ -329,6 +351,67 @@ object Sync {
         bewaarStanden()
     }
 
+    // ---------- Verlanglijstje voor Claude-project "Lijstje" ----------
+
+    // De knop staat aan als er online een leesbare kopie staat. Zo zeggen telefoon en tablet altijd hetzelfde.
+    // Op het apparaat staat alleen de laatst bekende stand, plus een merk van wat er het laatst verstuurd is.
+
+    private fun lijstjeAan() = lees(LIJSTJE)?.optBoolean("aan") == true
+
+    private fun onthoudLijstje(aan: Boolean, merk: Int? = null) {
+        schrijf(LIJSTJE, JSONObject().put("aan", aan).put("merk", merk))
+        _staat.update { it.copy(lijstje = aan) }
+    }
+
+    /** Knop "Lijstje mag meelezen". Aan: een leesbare kopie van de wensen online. Uit: die kopie weer weg. */
+    fun zetLijstje(aan: Boolean) = bezig {
+        val s = geldigeSessie() ?: return@bezig
+        lijstjeSlot.withLock {
+            if (aan) {
+                val tekst = OpenWensen.schrijf(wensenOpslag.nu())
+                supabase!!.zetOpenWensen(s, tekst)
+                onthoudLijstje(true, tekst.hashCode())
+            } else {
+                supabase!!.wisOpenWensen(s)
+                onthoudLijstje(false)
+            }
+        }
+        logboek(if (aan) "Lijstje mag je wensen lezen" else "Lijstje mag niet meer meelezen")
+        if (aan) lijstjeBijwerken()
+    }
+
+    /** Postvakje leeghalen en de leesbare kopie bijwerken. Doet niks als de knop uit staat. */
+    private suspend fun lijstjeBijwerken() = lijstjeSlot.withLock {
+        val sb = supabase ?: return@withLock
+        if (sleutel == null) return@withLock
+        val s = geldigeSessie() ?: return@withLock
+        if (!sb.heeftOpenWensen(s)) {
+            if (lijstjeAan()) onthoudLijstje(false)
+            return@withLock
+        }
+        if (!lijstjeAan()) onthoudLijstje(true)
+        val post = OpenWensen.leesPost(sb.haalPostvak(s))
+        if (post.isNotEmpty()) {
+            wensenOpslag.vervang { OpenWensen.voegToe(it, post, System.currentTimeMillis()) }
+            slot.withLock {
+                standen["wensen"] = (standen["wensen"] ?: Stand()).copy(vies = true, gewijzigd = Instant.now())
+                bewaarStanden()
+            }
+            bijwerken("wensen")
+            // Pas weggooien als ze echt bij de wensen staan én in de sync. Anders blijven ze liggen voor de volgende keer.
+            val hier = wensenOpslag.nu().lijst.map { it.id }.toSet()
+            if (standen["wensen"]?.vies == false && post.all { it.id in hier }) {
+                sb.leegPostvak(s, post.map { it.id })
+                logboek("Van Lijstje: ${post.size} ${if (post.size == 1) "nieuwe wens" else "nieuwe wensen"}")
+            }
+        }
+        val tekst = OpenWensen.schrijf(wensenOpslag.nu())
+        if (lees(LIJSTJE)?.optString("merk") != tekst.hashCode().toString()) {
+            sb.zetOpenWensen(s, tekst)
+            onthoudLijstje(true, tekst.hashCode())
+        }
+    }
+
     /** De inlog, ververst als hij bijna verloopt. `null` = niet (meer) ingelogd. */
     private suspend fun geldigeSessie(): Supabase.Sessie? {
         val s = sessie ?: return null
@@ -342,7 +425,7 @@ object Sync {
             if (e.code in 400..499) {
                 sessie = null
                 File(map, SESSIE).delete()
-                _staat.value = SyncStaat(kan = true, bericht = "🔑 Log opnieuw in.")
+                _staat.value = SyncStaat(kan = true, bericht = "🔑 Log opnieuw in.", lijstje = lijstjeAan())
                 null
             } else throw e
         }
@@ -380,7 +463,10 @@ object Sync {
 
             override fun wijziging(naam: String?) {
                 if (nr != generatie) return
-                werk.launch { if (naam != null && naam in delen) probeer { bijwerken(naam) } else allesBijwerken() }
+                werk.launch { if (naam != null && naam in delen) probeer {
+                    bijwerken(naam)
+                    if (naam == "wensen") lijstjeBijwerken()
+                } else allesBijwerken() }
             }
 
             override fun dicht() {
@@ -464,4 +550,5 @@ object Sync {
 
     private const val SESSIE = "sync-inlog.json"
     private const val STANDEN = "sync-stand.json"
+    private const val LIJSTJE = "lijstje-meelezen.json"
 }

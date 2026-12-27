@@ -95,6 +95,9 @@ fun main(args: Array<String>) {
     teken("33-geld-tablet", 1280, 800) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("34-geld-telefoon-scherm", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld()) }
     teken("35-geld-overboeken", 411, 870) { DashboardApp(geld, geen, beginScherm = Scherm.Geld(GeldBegin(tab = GeldTab.Potjes, overboeken = true))) }
+    val synct = staat.copy(sync = nl.odelia.dashboard.ui.SyncStaat(kan = true, email = "jouw@voorbeeld.nl", live = true))
+    teken("50-lijstje-uit", 411, 870) { DashboardApp(synct, geen, beginScherm = Scherm.Instellingen) }
+    teken("51-lijstje-aan", 411, 870) { DashboardApp(synct.copy(sync = synct.sync.copy(lijstje = true)), geen, beginScherm = Scherm.Instellingen) }
     teken("36-geld-rekenmachine", 411, 870) { nl.odelia.dashboard.ui.geld.RekenVenster("12,50", onKlaar = {}, onSluit = {}) }
 }
 

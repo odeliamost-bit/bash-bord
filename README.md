@@ -46,6 +46,7 @@ Uren, Cyclus, Mail-hulp, Advies, Weer en Thuis blijven altijd alleen op het appa
 **1. Tabel maken in Supabase**
 - Open je project op supabase.com ➜ **SQL Editor** ➜ **New query**.
 - Plak alles uit `supabase/kompas.sql` en tik **Run**.
+- Mag Claude-project "Lijstje" bij de wensen? Doe dan hetzelfde met `supabase/lijstje.sql`.
 
 **2. Inloggen met de link uit de mail aanzetten**
 - **Authentication ➜ Sign In / Providers ➜ Email**: aan.

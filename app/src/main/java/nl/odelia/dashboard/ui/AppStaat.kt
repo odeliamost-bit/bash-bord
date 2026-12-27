@@ -75,6 +75,8 @@ data class SyncStaat(
     val bericht: String? = null,
     /** Ingelogd, maar nog geen geheime zin op dit apparaat: dan synct er niks. */
     val zinNodig: Boolean = false,
+    /** Claude-project "Lijstje" mag de wensen lezen (open kopie online) en nieuwe toevoegen. Standaard uit. */
+    val lijstje: Boolean = false,
 )
 
 /** Alles wat de schermen kunnen laten gebeuren. Standaard doet alles niks (handig voor voorbeelden). */
@@ -183,6 +185,8 @@ interface AppActies {
     fun syncNu() {}
     /** Geheime zin voor het versleutelen van de sync (wordt niet bewaard). */
     fun zetSyncZin(zin: String) {}
+    /** Claude-project "Lijstje" bij de wensen laten (dan staan die onversleuteld online), of niet meer. */
+    fun zetLijstje(aan: Boolean) {}
     /** Vraag Android om de plek (voor de poort-check). [klaar] krijgt true als het mag. */
     fun vraagLocatie(klaar: (Boolean) -> Unit): Boolean = false
     /** Nieuwskoppen van de NOS ophalen (alleen na een tik). Lukt het niet: lege lijst. */
