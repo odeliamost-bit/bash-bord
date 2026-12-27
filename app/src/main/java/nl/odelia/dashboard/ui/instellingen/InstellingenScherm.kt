@@ -45,6 +45,7 @@ import nl.odelia.dashboard.ui.Plek
 import nl.odelia.dashboard.ui.geld.SyncKaart
 import nl.odelia.dashboard.ui.menu.MenuIcoon
 import nl.odelia.dashboard.ui.onderdelen.GroteKnop
+import nl.odelia.dashboard.ui.onderdelen.NaamVeld
 import nl.odelia.dashboard.ui.onderdelen.Schakelaar
 import nl.odelia.dashboard.ui.onderdelen.Tekst
 import nl.odelia.dashboard.ui.onderdelen.TerugBalk
@@ -145,6 +146,11 @@ private fun InstellingenTab(ins: InstellingenData, wijzig: ((InstellingenData) -
         if (ins.deadlineSeintje) {
             TijdRegel("Seintje om", ins.seintjeOm) { kiesTijd = TijdVraag("Seintje om", ins.seintjeOm) { t -> wijzig { it.copy(seintjeOm = t) } } }
         }
+    }
+
+    Kaart("✉️ Namen in je mail", "Blijft op dit apparaat. Gaat niet online.") {
+        NaamVeld("Naar wie gaat de urenmail?", "Voornaam", ins.urenNaar) { n -> wijzig { it.copy(urenNaar = n) } }
+        NaamVeld("Jouw hele naam (onder een officiële mail)", "Voornaam en achternaam", ins.volleNaam) { n -> wijzig { it.copy(volleNaam = n) } }
     }
 
     Kaart("🎯 Weekdoel") {

@@ -74,16 +74,17 @@ fun MailScherm(
     val klembord = LocalClipboardManager.current
     val scroll = rememberScrollState()
 
+    val urenNaar = staat.instellingen.urenNaar
     val o = onderwerp
     val t = toon
     val concept = if (o != null && t != null) {
         val uren = if (o == "uren") {
             val maandag = Urenmail.maandag(staat.nu.toLocalDate())
-            Urenmail.tekst(Uren.werkweek(staat.perioden, staat.soorten, maandag, staat.nu), eigen)
+            Urenmail.tekst(Uren.werkweek(staat.perioden, staat.soorten, maandag, staat.nu), eigen, urenNaar)
         } else {
             null
         }
-        MailHulp.concept(o, t, korter, eigen, uren)
+        MailHulp.concept(o, t, korter, eigen, uren, urenNaar, staat.instellingen.volleNaam)
     } else {
         null
     }
@@ -178,7 +179,7 @@ fun MailScherm(
                         )
                         if (o == "uren") {
                             Tekst(
-                                "Gmail opent een nieuwe mail. Kies zelf Kim. Antwoorden in de draad \"Urenregistratie\" kan nog niet.",
+                                "Gmail opent een nieuwe mail. Kies zelf naar wie hij gaat. Antwoorden in de draad \"Urenregistratie\" kan nog niet.",
                                 14.sp, Modifier.fillMaxWidth(), dikte = FontWeight.Bold, kleur = Kleur.InktGrijs, uitlijning = TextAlign.Center,
                             )
                         }
@@ -190,7 +191,7 @@ fun MailScherm(
         TypBalk(
             waarde = typ,
             onWijzig = { typ = it },
-            hint = if (o == "uren") "Opmerking voor Kim..." else "Of typ zelf wat je wilt zeggen...",
+            hint = if (o == "uren") Urenmail.opmerkingHint(urenNaar) + "..." else "Of typ zelf wat je wilt zeggen...",
             onStuur = { stuur(typ) },
             onInspreken = { if (!acties.inspreken { stuur(it) }) onMelding("Inspreken lukt niet op deze telefoon.") },
             stuurUitleg = "Versturen naar mail-hulp",

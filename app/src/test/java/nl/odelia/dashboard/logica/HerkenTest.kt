@@ -37,9 +37,9 @@ class HerkenTest {
 
     @Test
     fun wieEnWat() {
-        assertEquals("Kim", Herken.uitLijst("kim bellen over de uren", listOf("Kim", "Mama")))
+        assertEquals("Sam", Herken.uitLijst("sam bellen over de uren", listOf("Sam", "Mama")))
         assertEquals("Dhr. Jansen", Herken.uitLijst("verslag voor dhr. jansen", listOf("Jansen", "Dhr. Jansen")))
-        assertNull(Herken.uitLijst("niemand", listOf("Kim")))
+        assertNull(Herken.uitLijst("niemand", listOf("Sam")))
         assertEquals("Bellen", Herken.soort("Tandarts bellen"))
         assertEquals("Inleveren", Herken.soort("verslag inleveren voor maandag"))
         assertNull(Herken.soort("iets anders"))

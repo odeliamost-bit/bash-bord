@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import nl.odelia.dashboard.logica.DagSoort
 import nl.odelia.dashboard.logica.Uren
+import nl.odelia.dashboard.logica.Urenmail
 import nl.odelia.dashboard.logica.Werkdag
 import nl.odelia.dashboard.logica.alsBreuk
 import nl.odelia.dashboard.logica.alsKlok
@@ -82,7 +83,7 @@ fun WerkTab(staat: AppStaat, acties: AppActies, onGaNaar: (Scherm) -> Unit) {
         StaafjesKaart(dagen, vandaagIndex = dagen.indexOfFirst { it.datum == vandaag }, vorigeWeek, onWissel = { vorigeWeek = !vorigeWeek })
         DagenKaart(dagen, onKies = { bewerk = it })
         ZachteKnop("📒 Urenlogboek en statistieken", onClick = { onGaNaar(Scherm.Logboek) }, modifier = Modifier.fillMaxWidth())
-        GroteKnop("Urenmail voor Kim", onClick = { onGaNaar(Scherm.Urenmail) }, icoon = Icoontjes.mailWit)
+        GroteKnop(Urenmail.titel(staat.instellingen.urenNaar), onClick = { onGaNaar(Scherm.Urenmail) }, icoon = Icoontjes.mailWit)
     }
 
     bewerk?.let { dag ->

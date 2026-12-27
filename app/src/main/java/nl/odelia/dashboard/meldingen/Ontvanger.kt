@@ -14,6 +14,7 @@ import nl.odelia.dashboard.data.Opslag
 import nl.odelia.dashboard.logica.Cyclus
 import nl.odelia.dashboard.logica.DagSoort
 import nl.odelia.dashboard.logica.Instellingen
+import nl.odelia.dashboard.logica.Urenmail
 
 /** Hier komen de wekkers van [Planner] en de knoppen in meldingen binnen. */
 class Ontvanger : BroadcastReceiver() {
@@ -95,7 +96,7 @@ class Ontvanger : BroadcastReceiver() {
 
             Planner.URENMAIL -> Meldingen.toon(
                 context, Meldingen.ID_URENMAIL, Meldingen.KANAAL_URENMAIL,
-                "Urenmail voor Kim staat klaar", "Tik om de mail te bekijken en in Gmail te zetten.",
+                "${Urenmail.titel(Bestanden.instellingen(context).nu().urenNaar)} staat klaar", "Tik om de mail te bekijken en in Gmail te zetten.",
                 scherm = "urenmail",
             )
 

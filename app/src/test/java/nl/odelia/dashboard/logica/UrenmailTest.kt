@@ -25,7 +25,7 @@ class UrenmailTest {
             Werkdag(maandag.plusDays(4), DagSoort.Leeg, null, null, 0f, false),
         )
         val verwacht = """
-            Hallo Kim,
+            Hallo Sam,
 
             Hierbij mijn gewerkte uren van week 43:
             Woensdag was ik vrij.
@@ -38,13 +38,21 @@ class UrenmailTest {
 
             Totaal: 14,75 uur
         """.trimIndent()
-        assertEquals(verwacht, Urenmail.tekst(dagen, " Woensdag was ik vrij. "))
+        assertEquals(verwacht, Urenmail.tekst(dagen, " Woensdag was ik vrij. ", "Sam"))
+    }
+
+    @Test
+    fun naamIsZelfIngevuld() {
+        assertEquals("Urenmail", Urenmail.titel(""))
+        assertEquals("Urenmail voor Sam", Urenmail.titel(" Sam "))
+        assertEquals("Opmerking", Urenmail.opmerkingHint(" "))
+        assertEquals("Opmerking voor Sam", Urenmail.opmerkingHint("Sam"))
     }
 
     @Test
     fun zonderOpmerking() {
         val tekst = Urenmail.tekst(emptyList(), "")
-        assertEquals(true, tekst.startsWith("Hallo Kim,\n\nHierbij mijn gewerkte uren:\n\n"))
+        assertEquals(true, tekst.startsWith("Hallo,\n\nHierbij mijn gewerkte uren:\n\n"))
         assertEquals(true, tekst.endsWith("Totaal: 0,00 uur"))
         assertEquals(false, tekst.contains("groet"))
     }
