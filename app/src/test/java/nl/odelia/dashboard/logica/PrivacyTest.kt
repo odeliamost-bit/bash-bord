@@ -14,4 +14,10 @@ class PrivacyTest {
         assertTrue(r.getValue("Advies (⭐)").online)
         assertTrue(r.getValue("Zeilweer (plek)").online)
     }
+
+    @Test
+    fun wensenAlleenOpenAlsDeKnopAanStaat() {
+        assertTrue(Privacy.regels().none { it.open })
+        assertTrue(Privacy.regels(lijstje = true).filter { it.open }.map { it.naam } == listOf("Wensen"))
+    }
 }

@@ -105,18 +105,47 @@ class Supabase(private val basis: String, private val sleutel: String) {
         return rij(JSONArray(tekst).getJSONObject(0))
     }
 
+    // ---------- Verlanglijstje voor Claude-project "Lijstje" (supabase/lijstje.sql) ----------
+    // Alleen de wensen, NIET versleuteld, en alleen als Odelia de knop aanzet.
+
+    /** Leesbare kopie van de wensen neerzetten. [wensen] = JSON-lijst uit [nl.odelia.dashboard.logica.OpenWensen]. */
+    suspend fun zetOpenWensen(sessie: Sessie, wensen: String) {
+        val rij = JSONObject().put("user_id", sessie.id).put("wensen", JSONArray(wensen))
+        vraag("/rest/v1/$OPEN?on_conflict=user_id", rij, sessie.toegang, "Prefer" to "resolution=merge-duplicates,return=minimal")
+    }
+
+    /** Staat er nu een leesbare kopie online? Dat is de stand van de knop, voor al haar apparaten. */
+    suspend fun heeftOpenWensen(sessie: Sessie): Boolean =
+        JSONArray(vraag("/rest/v1/$OPEN?select=user_id&user_id=eq.${sessie.id}", null, sessie.toegang)).length() > 0
+
+    /** De leesbare kopie weer weghalen. */
+    suspend fun wisOpenWensen(sessie: Sessie) {
+        vraag("/rest/v1/$OPEN?user_id=eq.${sessie.id}", null, sessie.toegang, wis = true)
+    }
+
+    /** Nieuwe wensen uit het postvakje, als JSON-lijst. */
+    suspend fun haalPostvak(sessie: Sessie): String =
+        vraag("/rest/v1/$POSTVAK?select=id,naam,soort,hartjes,prijs_cent,links,beschrijving&order=created_at.desc&limit=100", null, sessie.toegang)
+
+    /** Opgehaalde wensen uit het postvakje halen. Alleen deze id's; wat er net bij kwam blijft liggen. */
+    suspend fun leegPostvak(sessie: Sessie, ids: List<String>) {
+        val schoon = ids.map { java.util.UUID.fromString(it).toString() }
+        if (schoon.isNotEmpty()) vraag("/rest/v1/$POSTVAK?id=in.(${schoon.joinToString(",")})", null, sessie.toegang, wis = true)
+    }
+
     private fun mag(naam: String) {
         if (naam !in SyncRegels.ONLINE) throw IOException("$naam mag niet online")
     }
 
     private fun rij(o: JSONObject) = Rij(o.getString("onderdeel"), o.getString("inhoud"), tijd(o.getString("updated_at")))
 
-    private suspend fun vraag(pad: String, body: Any?, token: String? = null, extra: Pair<String, String>? = null): String =
+    private suspend fun vraag(pad: String, body: Any?, token: String? = null, extra: Pair<String, String>? = null, wis: Boolean = false): String =
         withContext(Dispatchers.IO) {
             val verzoek = Request.Builder().url(basis + pad).header("apikey", sleutel)
             if (token != null) verzoek.header("Authorization", "Bearer $token")
             if (extra != null) verzoek.header(extra.first, extra.second)
             if (body != null) verzoek.post(body.toString().toRequestBody(JSON))
+            if (wis) verzoek.delete()
             client.newCall(veilig(verzoek.build())).execute().use(::lees)
         }
 
@@ -209,6 +238,8 @@ class Supabase(private val basis: String, private val sleutel: String) {
 
     companion object {
         const val TABEL = "kompas_data"
+        private const val OPEN = "wensen_open"
+        private const val POSTVAK = "wensen_postvak"
         private const val MAX_BYTES = 5_000_000L
         private val JSON = "application/json".toMediaType()
 

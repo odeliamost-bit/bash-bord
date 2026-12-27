@@ -79,7 +79,8 @@ fun InstellingenScherm(
             when (tab) {
                 InstTab.Instellingen -> {
                     SyncKaart(staat.sync, acties)
-                    PrivacyKaart()
+                    LijstjeKaart(staat.sync, acties::zetLijstje)
+                    PrivacyKaart(staat.sync.lijstje)
                     PoortKaart(acties)
                     LogboekKaart(staat.logboek)
                     ApiKostenKaart(staat.apiKosten, acties::wijzigApiKosten)

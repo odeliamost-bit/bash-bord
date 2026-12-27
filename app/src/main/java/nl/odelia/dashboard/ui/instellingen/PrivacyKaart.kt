@@ -19,7 +19,7 @@ import nl.odelia.dashboard.ui.theme.Kleur
 
 /** 🛡️ Privacy-overzicht: per onderdeel 📱 alleen dit apparaat, of 🔒 versleuteld online (alleen jij). */
 @Composable
-fun PrivacyKaart() {
+fun PrivacyKaart(lijstje: Boolean = false) {
     val vorm = RoundedCornerShape(26.dp)
     Column(
         Modifier
@@ -30,14 +30,14 @@ fun PrivacyKaart() {
     ) {
         Tekst("🛡️ Waar staan je gegevens?", 17.sp, kleur = Kleur.Inkt)
         Tekst("📱 = alleen op dit apparaat · 🔒 = versleuteld online, alleen jij", 14.sp, dikte = FontWeight.Bold, kleur = Kleur.InktZacht)
-        Privacy.regels().forEach { r ->
+        Privacy.regels(lijstje).forEach { r ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tekst(r.icoon, 20.sp)
                 Column(Modifier.weight(1f)) {
                     Tekst(r.naam, 16.sp, kleur = Kleur.Inkt)
                     if (r.uitleg.isNotEmpty()) Tekst(r.uitleg, 13.sp, dikte = FontWeight.Bold, kleur = Kleur.InktZacht)
                 }
-                Tekst(if (r.online) "🔒" else "📱", 22.sp)
+                Tekst(if (r.open) "🔓" else if (r.online) "🔒" else "📱", 22.sp)
             }
         }
     }
